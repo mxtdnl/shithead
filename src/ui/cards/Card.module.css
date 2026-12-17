@@ -1,0 +1,73 @@
+/* Card wrapper: size, corner, elevation and interaction states (DESIGN_STYLE.md §8.3–8.4). */
+.card {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--card-w);
+  aspect-ratio: var(--card-aspect);
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--card-w) * var(--card-radius-ratio));
+  background: none;
+  box-shadow: var(--shadow-card);
+  line-height: 0;
+  vertical-align: bottom;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.card > svg {
+  width: 100%;
+}
+
+.hand {
+  --card-w: var(--card-w-hand);
+}
+
+.pile {
+  --card-w: var(--card-w-pile);
+}
+
+.table {
+  --card-w: var(--card-w-table);
+}
+
+.opponent {
+  --card-w: var(--card-w-opponent);
+}
+
+/* Hover / focus (pointer): lift. Forced with .hover for the styleguide. */
+.interactive:not(.unplayable, .selected):hover,
+.hover {
+  transform: translateY(var(--card-lift-hover));
+  box-shadow: var(--shadow-card-lifted);
+}
+
+.interactive:focus-visible {
+  transform: translateY(var(--card-lift-hover));
+  box-shadow: var(--focus-ring), var(--shadow-card-lifted);
+}
+
+.playable {
+  box-shadow: var(--shadow-card), var(--glow-playable);
+}
+
+.unplayable > svg {
+  filter: saturate(0.6) brightness(0.75);
+}
+
+.interactive.unplayable {
+  cursor: not-allowed;
+}
+
+.selected,
+.interactive.selected:focus-visible {
+  transform: translateY(var(--card-lift-selected));
+}
+
+.selected {
+  box-shadow: var(--glow-select), var(--shadow-card-lifted);
+}
+
+.interactive.selected:focus-visible {
+  box-shadow: var(--focus-ring), var(--glow-select), var(--shadow-card-lifted);
+}

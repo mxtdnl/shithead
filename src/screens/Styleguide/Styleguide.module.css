@@ -1,0 +1,535 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: min(100%, var(--bp-xl));
+  margin-inline: auto;
+  padding: var(--space-6) var(--space-4) var(--space-8);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.lede {
+  color: var(--color-text-on-wood-muted);
+  font-size: var(--font-size-lg);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: var(--hit-min);
+  border-radius: var(--radius-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit-min);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-sm);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--texture-wood-grain), var(--color-panel-wood);
+  box-shadow: var(--shadow-panel);
+  scroll-margin-top: var(--space-4);
+}
+
+.sectionTitle {
+  text-shadow: var(--shadow-carved-text);
+}
+
+.subTitle {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-lg);
+}
+
+.note {
+  color: var(--color-text-on-wood-muted);
+}
+
+.caption {
+  color: var(--color-text-on-wood-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Token names use the bundled UI face, not a system monospace, so baselines match on every machine. */
+.page code {
+  font-family: var(--font-ui);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-semibold);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: var(--toast-width);
+}
+
+.stack:has(> figure) {
+  max-width: none;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.table {
+  padding: var(--space-5) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--material-table);
+}
+
+.demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.demoBody {
+  display: flex;
+  align-items: center;
+}
+
+/* ── Colour ─────────────────────────────────────── */
+.families {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-4);
+}
+
+.familyName {
+  margin-bottom: var(--space-2);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+
+.swatches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0;
+  list-style: none;
+}
+
+.swatch {
+  display: grid;
+  grid-template-columns: var(--space-6) 1fr;
+  grid-template-rows: auto auto;
+  column-gap: var(--space-2);
+  align-items: center;
+}
+
+.swatch .chip {
+  grid-row: span 2;
+}
+
+.chip {
+  display: inline-block;
+  width: var(--space-6);
+  height: var(--space-6);
+  border: var(--border-hairline) solid var(--color-card-edge);
+  border-radius: var(--radius-sm);
+  background: var(--chip);
+  box-shadow: var(--shadow-card);
+}
+
+.hex {
+  color: var(--color-text-on-wood-muted);
+  font-size: var(--font-size-xs);
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+}
+
+.matrix button {
+  white-space: nowrap;
+}
+
+.contrast,
+.matrix {
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.contrast th,
+.contrast td,
+.matrix th,
+.matrix td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border-hairline) solid var(--color-table);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.contrast thead th,
+.matrix thead th {
+  color: var(--color-text-on-wood-muted);
+  font-weight: var(--font-weight-semibold);
+}
+
+.textSample {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.ringSample {
+  display: inline-block;
+  width: calc(var(--space-7) + var(--space-5));
+  height: var(--space-6);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  box-shadow:
+    0 0 0 var(--border-rule) var(--color-focus-inner),
+    0 0 0 calc(var(--border-rule) * 2) var(--fg);
+}
+
+.ratio {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-semibold);
+}
+
+.weak {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.weak li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pairChips {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+/* ── Type ───────────────────────────────────────── */
+.typeFamilies {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.displaySample {
+  font-family: var(--font-display);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  font-variation-settings: var(--fraunces-soft);
+}
+
+.uiSample {
+  font-size: var(--font-size-xl);
+}
+
+.chalkSample {
+  font-family: var(--font-chalk);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.indexSample {
+  font-family: var(--font-display);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  font-variation-settings: var(--fraunces-crisp);
+}
+
+.scale {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.scaleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+}
+
+.scaleMeta {
+  flex: 0 0 14rem;
+  color: var(--color-text-on-wood-muted);
+}
+
+.scaleSample {
+  font-family: var(--font-display);
+  font-size: var(--size);
+  font-variation-settings: var(--fraunces-soft);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+}
+
+/* ── Space and shape ────────────────────────────── */
+.spaces {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.spaceRow {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.spaceBar {
+  display: block;
+  width: var(--w);
+  height: var(--space-4);
+  border-radius: var(--radius-xs);
+  background: var(--color-text-on-wood-accent);
+}
+
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.tileItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.radiusTile,
+.shadowTile {
+  display: block;
+  width: var(--space-8);
+  height: var(--space-8);
+}
+
+.radiusTile {
+  border-radius: var(--r);
+  background: var(--material-brass);
+}
+
+.shadowTile {
+  border-radius: var(--radius-md);
+  background: var(--color-panel-paper);
+  box-shadow: var(--s);
+}
+
+/* ── Materials ──────────────────────────────────── */
+.materials {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.materials li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.material {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: calc(var(--space-8) * 2);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.matTable {
+  background: var(--material-table);
+}
+
+.matTable::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--texture-noise);
+  mix-blend-mode: overlay;
+  opacity: 0.08;
+}
+
+.matBrass {
+  background: var(--material-brass);
+}
+
+.matBrassHover {
+  background: var(--material-brass-hover);
+}
+
+.matPaper {
+  background: var(--material-paper);
+}
+
+.matChalk {
+  border: var(--border-frame) solid var(--color-chalkboard-frame);
+  background: var(--material-chalkboard);
+  box-shadow: var(--shadow-inset-wood), var(--shadow-card);
+}
+
+.matHasMat {
+  --card-w-pile: var(--space-8);
+}
+
+/* ── Icons ──────────────────────────────────────── */
+.icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.iconItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.iconTile {
+  display: grid;
+  place-items: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-md);
+  background: var(--color-card-face);
+  color: var(--color-text-on-paper);
+  box-shadow: var(--shadow-card);
+}
+
+.iconTile > svg {
+  width: var(--space-7);
+  height: var(--space-7);
+}
+
+.suitTile {
+  color: var(--color-suit-black);
+}
+
+.suitTile[data-red] {
+  color: var(--color-suit-red);
+}
+
+/* ── Cards ──────────────────────────────────────── */
+.stateRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  padding-top: var(--space-6);
+  list-style: none;
+}
+
+.stateItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.deckBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.deck {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.deck[data-size='opponent'] {
+  gap: var(--space-1);
+}
+
+/* ── Components ─────────────────────────────────── */
+.paperPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--material-paper);
+}
+
+.seatRow {
+  gap: var(--space-6);
+  padding-bottom: var(--space-6);
+}
+
+.overlayRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+
+.signs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-6);
+}
+
+.signs > * {
+  width: auto;
+  flex: 1 1 22rem;
+}

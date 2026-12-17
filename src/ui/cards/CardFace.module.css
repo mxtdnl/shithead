@@ -1,0 +1,62 @@
+.face {
+  display: block;
+  width: var(--card-w, 100%);
+  height: auto;
+  aspect-ratio: var(--card-aspect);
+}
+
+.paper {
+  fill: var(--color-card-face);
+  stroke: var(--color-card-edge);
+  stroke-width: var(--border-hairline);
+}
+
+.red {
+  color: var(--color-suit-red);
+}
+
+.black {
+  color: var(--color-suit-black);
+}
+
+/* Rank outlines are baked from Fraunces 700 with the crisp preset (scripts/generate-card-glyphs.mjs). */
+.index {
+  fill: currentColor;
+}
+
+.power {
+  color: var(--color-card-power-mark);
+}
+
+.flourish {
+  color: var(--color-card-flourish);
+}
+
+.courtFrame {
+  fill: none;
+  stroke: currentColor;
+}
+
+.red .courtFrame {
+  stroke: var(--color-court-frame-red);
+}
+
+.black .courtFrame {
+  stroke: var(--color-court-frame-black);
+}
+
+.hand {
+  --card-w: var(--card-w-hand);
+}
+
+.pile {
+  --card-w: var(--card-w-pile);
+}
+
+.table {
+  --card-w: var(--card-w-table);
+}
+
+.opponent {
+  --card-w: var(--card-w-opponent);
+}

@@ -1,0 +1,27 @@
+/* Parchment beer mat with a claret rim, rotated −8° (DESIGN_STYLE.md §6). */
+.mat {
+  display: block;
+  width: var(--beer-mat-size);
+  height: auto;
+  aspect-ratio: 1;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 var(--space-1) var(--space-1) var(--color-shadow-soft));
+}
+
+.disc {
+  fill: var(--color-beer-mat);
+}
+
+.ring {
+  fill: none;
+  stroke: var(--color-beer-mat-ring);
+}
+
+.lettering {
+  fill: var(--color-beer-mat-ring);
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-bold);
+  font-variant-caps: all-small-caps;
+  font-variation-settings: var(--fraunces-crisp);
+  letter-spacing: var(--letter-spacing-caps);
+}

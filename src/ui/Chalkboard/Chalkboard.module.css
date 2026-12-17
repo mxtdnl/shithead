@@ -1,0 +1,61 @@
+/* Slate in a 10px oak frame (DESIGN_STYLE.md §6, §9). */
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(100%, var(--rail-width));
+  padding: var(--space-3);
+  border: var(--border-frame) solid var(--color-chalkboard-frame);
+  border-radius: var(--radius-md);
+  background: var(--material-chalkboard);
+  box-shadow: var(--shadow-inset-wood), var(--shadow-panel);
+  color: var(--color-text-on-chalk);
+}
+
+.heading {
+  font-family: var(--font-chalk);
+  font-size: var(--font-size-2xl);
+  font-variation-settings: normal;
+  font-weight: var(--font-weight-bold);
+  text-shadow: var(--shadow-chalk-text);
+}
+
+.scores {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-chalk);
+  font-size: var(--font-size-chalk);
+  line-height: var(--line-height-snug);
+  text-shadow: var(--shadow-chalk-text);
+}
+
+.scores th,
+.scores td {
+  padding: var(--space-1);
+  text-align: right;
+}
+
+.scores th:first-child,
+.scores td:first-child {
+  text-align: left;
+}
+
+.scores thead th {
+  color: var(--color-text-on-chalk-muted);
+  font-weight: var(--font-weight-regular);
+  border-bottom: var(--border-hairline) solid var(--color-text-on-chalk-muted);
+}
+
+.scores tbody th {
+  font-weight: var(--font-weight-bold);
+}
+
+.shithead {
+  color: var(--color-text-on-chalk-shithead);
+}
+
+.empty {
+  color: var(--color-text-on-chalk-muted);
+  font-family: var(--font-chalk);
+  font-size: var(--font-size-xl);
+}

@@ -1,0 +1,171 @@
+/* Brass nameplate on an oak backing (DESIGN_STYLE.md §9). */
+.plaque {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: calc(var(--rail-width) * 0.55);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--texture-wood-grain), var(--color-panel-wood);
+  box-shadow: var(--shadow-panel);
+  color: var(--color-text-on-wood);
+}
+
+.turn {
+  box-shadow: var(--glow-turn), var(--shadow-panel);
+}
+
+.nameplate {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-on-brass);
+  text-shadow: var(--shadow-engraved-text);
+}
+
+/* Brass sits on a pseudo-element so the away state can dull it without touching the text. */
+.nameplate::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--material-brass);
+  box-shadow: inset 0 var(--border-hairline) 0 var(--color-brass-highlight);
+}
+
+.away .nameplate::before {
+  filter: saturate(0.4) brightness(0.9);
+}
+
+.name {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-variation-settings: var(--fraunces-soft);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  flex: none;
+  padding: 0 var(--space-2);
+  border: var(--border-hairline) solid var(--color-text-on-brass);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  padding-inline: var(--space-1);
+  font-size: var(--font-size-sm);
+}
+
+.presence {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dot {
+  flex: none;
+  width: var(--presence-dot);
+  height: var(--presence-dot);
+  border-radius: var(--radius-pill);
+}
+
+.online .dot {
+  background: var(--color-presence-online);
+}
+
+.away .dot {
+  background: var(--color-presence-away);
+}
+
+.takeover .dot {
+  background: var(--color-presence-bot);
+}
+
+.timer {
+  flex: none;
+  width: var(--icon-size-ui);
+  height: var(--icon-size-ui);
+  transform: rotate(-90deg);
+}
+
+.timerTrack {
+  stroke: var(--color-text-on-wood-muted);
+  opacity: 0.35;
+}
+
+.timerArc {
+  stroke: var(--color-presence-away);
+}
+
+.counts {
+  color: var(--color-text-on-wood-muted);
+  white-space: nowrap;
+}
+
+.round {
+  color: var(--color-text-turn);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  padding-inline: var(--space-1);
+}
+
+.upcards {
+  display: flex;
+  gap: var(--space-1);
+  min-height: calc(var(--card-w-opponent) * 7 / 5);
+  padding-inline: var(--space-1);
+  list-style: none;
+  padding-left: var(--space-1);
+}
+
+/* Ember chevron pointing at the table centre on the active turn. */
+.pointer {
+  position: absolute;
+  color: var(--color-turn);
+  width: var(--icon-size-button);
+  height: var(--icon-size-button);
+}
+
+.pointer-down {
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.pointer-up {
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%) rotate(180deg);
+}
+
+.pointer-left {
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%) rotate(90deg);
+}
+
+.pointer-right {
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%) rotate(-90deg);
+}

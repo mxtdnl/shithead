@@ -92,7 +92,7 @@ export default tseslint.config(
     ...jsxA11y.flatConfigs.recommended,
   },
   {
-    files: ['*.{js,ts}', 'e2e/**/*.ts', 'tests/**/*.ts'],
+    files: ['*.{js,ts}', 'scripts/**/*.mjs', 'e2e/**/*.ts', 'tests/**/*.ts'],
     languageOptions: { globals: globals.node },
   },
   ...boundaryBlocks({

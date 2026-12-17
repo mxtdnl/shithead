@@ -1,0 +1,81 @@
+name: Update visual baselines
+
+# Records the Playwright visual baselines (e2e/visual) with the same Chromium
+# build CI uses, and commits them to the branch. Baselines recorded elsewhere
+# (e.g. a cloud session's preinstalled Chromium) differ in text rasterisation.
+#
+# Run it on a pull request by adding the label "update-visual-baselines"
+# (the label is removed again when the job finishes), or on a branch from
+# Actions › Update visual baselines › Run workflow once this file is on main.
+# Pushes made with GITHUB_TOKEN do not start CI: push a follow-up commit to
+# get CI to run against the new baselines.
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: visual-baselines-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  update:
+    name: Record baselines
+    # Same-repository branches only: a fork's branch cannot be pushed to.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.label.name == 'update-visual-baselines' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Cache Firebase emulator binaries
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Record baselines
+        run: npx playwright test e2e/visual --update-snapshots=all
+
+      - name: Commit changed baselines
+        run: |
+          git add e2e/visual
+          if git diff --cached --quiet; then
+            echo "Baselines unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update visual baselines from CI's Chromium"
+          git push
+
+      - name: Remove the trigger label
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X DELETE "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels/update-visual-baselines" || true

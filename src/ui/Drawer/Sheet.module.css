@@ -1,0 +1,190 @@
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-drawer);
+  background: var(--color-scrim);
+  animation: fade-in var(--dur-base) var(--ease-out);
+}
+
+/* Oak panel (DESIGN_STYLE.md §9). */
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--texture-wood-grain), var(--color-panel-wood);
+  box-shadow: var(--shadow-modal);
+  color: var(--color-text-on-wood);
+  touch-action: none;
+}
+
+.sheet:focus-visible {
+  box-shadow: var(--focus-ring), var(--shadow-modal);
+}
+
+.portal.right {
+  position: fixed;
+  inset-block: 0;
+  right: 0;
+  z-index: var(--z-drawer);
+  width: min(100%, var(--rail-width));
+  animation: slide-from-right var(--dur-slow) var(--ease-out);
+}
+
+.portal.bottom {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: var(--z-drawer);
+  max-height: var(--sheet-max-height);
+  padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  animation: slide-from-bottom var(--dur-slow) var(--ease-out);
+}
+
+.right {
+  padding-left: var(--space-5);
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+}
+
+.bottom {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.inline {
+  position: relative;
+  width: min(100%, var(--rail-width));
+  min-height: calc(var(--rail-width) * 0.75);
+}
+
+.inline.bottom {
+  width: 100%;
+  max-width: var(--modal-width);
+}
+
+.dragging {
+  animation: none;
+}
+
+.handle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: var(--hit-min);
+  min-height: var(--hit-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle::before {
+  content: '';
+  display: block;
+  border-radius: var(--radius-pill);
+  background: var(--color-text-on-wood-muted);
+}
+
+.bottom .handle {
+  align-self: center;
+  min-height: var(--space-5);
+  width: calc(var(--hit-min) * 2);
+}
+
+.bottom .handle::before {
+  width: var(--space-7);
+  height: var(--space-1);
+}
+
+.right .handle {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  min-width: var(--space-5);
+  height: calc(var(--hit-min) * 2);
+}
+
+.right .handle::before {
+  width: var(--space-1);
+  height: var(--space-7);
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 0;
+}
+
+.header > :last-child {
+  margin-left: auto;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.title {
+  font-size: var(--font-size-xl);
+  text-shadow: var(--shadow-carved-text);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  touch-action: pan-y;
+}
+
+/* Tabs (bottom sheet) */
+.tabs {
+  display: flex;
+  gap: var(--space-2);
+  border-bottom: var(--border-hairline) solid var(--color-oak-highlight);
+}
+
+.tab {
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-bottom: var(--border-rule) solid transparent;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: none;
+  color: var(--color-text-on-wood-muted);
+  font-weight: var(--font-weight-semibold);
+}
+
+.tab[aria-selected='true'] {
+  border-bottom-color: var(--color-text-on-wood-accent);
+  color: var(--color-text-on-wood);
+}
+
+.tabPanel:focus-visible {
+  border-radius: var(--radius-sm);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes slide-from-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes slide-from-bottom {
+  from {
+    transform: translateY(100%);
+  }
+}

@@ -1,0 +1,65 @@
+/* Hanging pub sign: brass bracket, two chains, oak board (DESIGN_STYLE.md §4). */
+.sign {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  transform-origin: 50% 0;
+}
+
+.bracket {
+  width: min(100%, 34rem);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-sign-bracket);
+  box-shadow: var(--shadow-card);
+}
+
+.board {
+  position: relative;
+  max-width: 100%;
+  margin-top: var(--space-6);
+  padding: var(--space-5) var(--space-6);
+  border: var(--space-1) solid var(--color-sign-bracket);
+  border-radius: var(--radius-md);
+  background: var(--texture-wood-grain), var(--color-sign-board);
+  box-shadow: var(--shadow-panel);
+  color: var(--color-text-on-wood);
+  text-align: center;
+}
+
+.board::before,
+.board::after {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  width: var(--space-1);
+  height: calc(var(--space-6) + var(--space-1));
+  border-radius: var(--radius-pill);
+  background: var(--color-sign-bracket);
+}
+
+.board::before {
+  left: 18%;
+}
+
+.board::after {
+  right: 18%;
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-size: var(--font-size-display);
+  font-weight: var(--font-weight-black);
+  font-variation-settings: var(--fraunces-wonk);
+  line-height: var(--line-height-tight);
+  background: var(--material-brass);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* 1px outline: drop-shadow follows the clipped glyphs (text-shadow would paint over the fill). */
+  filter: drop-shadow(var(--border-hairline) 0 0 var(--color-wordmark-outline))
+    drop-shadow(calc(var(--border-hairline) * -1) 0 0 var(--color-wordmark-outline))
+    drop-shadow(0 var(--border-hairline) 0 var(--color-wordmark-outline))
+    drop-shadow(0 calc(var(--border-hairline) * -1) 0 var(--color-wordmark-outline));
+}

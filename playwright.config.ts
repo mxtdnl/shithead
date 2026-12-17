@@ -15,6 +15,10 @@ export default defineConfig({
   retries: isCI ? 1 : 0,
   workers: isCI ? 2 : undefined,
   reporter: isCI ? [['github'], ['html', { open: 'never' }]] : [['list']],
+  expect: {
+    // Visual baselines (e2e/visual): tolerate sub-pixel font rasterisation differences between machines.
+    toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled', caret: 'hide' },
+  },
   use: {
     baseURL,
     trace: 'off',

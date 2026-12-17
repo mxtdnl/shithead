@@ -117,6 +117,31 @@ Rules:
 
 Known weak pairs — **do not use for text**: stout-900 on brass-600 (3.73), claret-500 on oak-900 (3.17), parchment-100 on oak-500 (4.35).
 
+Also verified: stout-600 on parchment-50 7.72 (power marks), claret-700 on parchment-200 7.70 (beer-mat lettering), parchment-50 on claret-500 4.95 (danger button hover, 18px semibold label).
+
+### 3.3 Component colour tokens
+
+Semantic tokens added for the Session 4 components. Use these, not the primitives behind them.
+
+| Token | Value | Use |
+|---|---|---|
+| `--color-card-back-border` | parchment-50 | Inner border of the card back |
+| `--color-card-back-medallion` | green-900 | Oval behind the brass flame on the back |
+| `--color-card-flourish` | brass-400 | Court-card corner curls, A♠ ring, back medallion and flame |
+| `--color-card-power-mark` | stout-600 | Power glyphs under the index (7.72:1 on the card face) |
+| `--color-court-frame-red` / `-black` | claret-700 / stout-800 | Double rule around court cards |
+| `--color-beer-mat` / `--color-beer-mat-ring` | parchment-200 / claret-700 | Beer mat disc; rim and lettering |
+| `--color-text-turn` | ember-400 | "{Name}'s round" on a seat plaque (5.80:1 on oak-800) |
+| `--color-text-on-chalk-shithead` | chalk-pink | Shithead count and line in chalk (8.17:1) |
+| `--color-text-on-danger` | parchment-50 | Danger button label |
+| `--color-brass-highlight` | brass-200 at 70% | 1px top highlight on brass |
+| `--color-brass-screw` | brass-600 | Screw dots at the ends of plaques |
+| `--color-oak-highlight` | oak-400 | 1px top highlight on oak buttons and shelves |
+| `--color-ink-line` | stout-700 | 2px rule under text inputs |
+| `--color-scrim` | `rgb(12 7 4 / 0.6)` | Behind modals, drawers and sheets |
+| `--color-modal-frame` | oak-800 | Oak frame around parchment dialogs |
+| `--color-shadow-soft` | oak-950 at 40% | `drop-shadow()` under table objects (beer mat) |
+
 ---
 
 ## 4. Typography
@@ -129,7 +154,7 @@ Known weak pairs — **do not use for text**: stout-900 on brass-600 (3.73), cla
 
 Fraunces `full.css` exposes the `opsz`, `wght`, `SOFT` and `WONK` axes. Presets: `--fraunces-soft` (headings), `--fraunces-wonk` (wordmark only), `--fraunces-crisp` (card indices). Apply with `font-variation-settings`.
 
-Scale: `--font-size-xs` (12px) to `--font-size-display` (44–80px, fluid). Rules:
+Scale: `--font-size-xs` (12px) to `--font-size-display` (44–80px, fluid), plus `--font-size-chalk` (20px, fixed) for chalkboard tables, which must fit the 320px rail. Rules:
 - Body text is never below 16px (`--font-size-md`). 12–14px is for metadata only (timestamps, counts beside icons).
 - Caveat only at ≥ 20px and only for short, non-critical text. The **room code** uses Source Sans 3 Bold, uppercase, `--letter-spacing-caps`, in `--color-text-on-chalk-highlight`, because it must be read aloud and typed exactly.
 - Headings: Fraunces 600–700, `--fraunces-soft`, `--line-height-tight`.
@@ -146,6 +171,9 @@ Scale: `--font-size-xs` (12px) to `--font-size-display` (44–80px, fluid). Rule
 - **Radii:** `--radius-sm` for inputs and chips, `--radius-md` for buttons and panels, `--radius-lg` for modals and sheets, `--radius-pill` for presence dots and badges. Card corners: `calc(<card width> * var(--card-radius-ratio))`.
 - **Elevation:** `--shadow-card` (resting), `--shadow-card-lifted` (hover/selected/in flight), `--shadow-panel` (chrome), `--shadow-modal` (dialogs), `--shadow-inset-wood` (recessed trays, e.g. the rearrange tray).
 - **Z-order:** use the `--z-*` scale only.
+- **Borders:** `--border-hairline` (1px), `--border-rule` (2px: input ink line), `--border-frame` (10px: chalkboard frame).
+- **Component sizes:** `--button-min-height` (48px), `--icon-size-ui` (20px), `--icon-size-button` (24px), `--icon-stroke` (1.75), `--presence-dot` (10px), `--rail-width` (320px: right rail, drawer), `--modal-width` (32rem), `--toast-width` (24rem), `--sheet-max-height` (85dvh), `--beer-mat-size` (1.9 × pile card width).
+- **Opacity:** `--opacity-disabled` (0.55) for disabled controls only.
 - **Hit targets:** every interactive element is at least `--hit-min` (44px) in both dimensions; for overlapping hand cards the exposed strip plus the lift area must meet this.
 
 ---
@@ -184,7 +212,7 @@ The fireplace is a component (`<Hearth />`), rendered on `<canvas>` with a CSS f
 
 Proportion 5:7 (`--card-aspect`). Card face: `--color-card-face` with a 1px `--color-card-edge` border and `--shadow-card`.
 
-- **Indices:** rank in Fraunces 700 (`--fraunces-crisp`), suit symbol beneath, top-left; repeated bottom-right rotated 180°. Index height ≈ 22% of card height so it stays legible in a fan.
+- **Indices:** rank in Fraunces 700 (`--fraunces-crisp`), drawn as outlines baked from the font by `scripts/generate-card-glyphs.mjs` (`src/ui/cards/glyphs.ts`) rather than SVG `<text>`, so cards render identically everywhere and hold no text that disagrees with their accessible name; suit symbol beneath, top-left; repeated bottom-right rotated 180°. Index height ≈ 22% of card height so it stays legible in a fan.
 - **Ranks shown:** `2 3 4 5 6 7 8 9 10 J Q K A`.
 - **Number cards (2–10):** standard pip layouts in SVG.
 - **Court cards (J, Q, K):** a framed panel (claret-700 or stout-800 double rule, brass-400 corner flourishes) containing a large Fraunces letter and a small emblem: J = tankard, Q = rose, K = crown. No figurative portraits.
@@ -277,7 +305,7 @@ All components consume semantic tokens and expose no colour props.
 | Burn | Pile arcs up into the fire; fire flare; embers | `--dur-burn`, `--ease-toss` |
 | Downcard flip | 3D flip | `--dur-slow`, `--ease-out` |
 | Turn change | Turn glow cross-fades between plaques | `--dur-base` |
-| Winner | Sign swings in | 600ms, `--ease-settle` |
+| Winner | Sign swings in | `--dur-swing` (600ms), `--ease-settle` |
 | Idle | Fire flicker only | continuous, see §7 |
 
 Rules:
@@ -354,4 +382,5 @@ Target: **WCAG 2.2 AA**.
 - Styles are CSS Modules co-located with components (`Button.module.css`). No CSS-in-JS runtime, no Tailwind.
 - One theme only; there is no light/dark switch. `color-scheme: dark` is set on `:root`.
 - Never hard-code a colour, size, duration or shadow in a component; add a token if one is missing and document it here.
-- A `/styleguide` route renders every token and component in every state; it is the visual regression baseline (Playwright screenshots).
+- A `/styleguide` route renders every token and component in every state; it is the visual regression baseline (Playwright screenshots, one per section, in `e2e/visual/`). Components take an `appearance` or `inline` prop only so the styleguide can show hover, pressed and overlay states statically.
+- Card faces, backs and icons live in `src/ui/cards/` and `src/ui/icons/`; ranks are regenerated with `node scripts/generate-card-glyphs.mjs` if the Fraunces package changes.

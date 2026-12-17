@@ -9,68 +9,8 @@
   padding-bottom: max(var(--space-7), env(safe-area-inset-bottom));
 }
 
-/* ── Hanging pub sign ───────────────────────────── */
 .sign {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   width: 100%;
-}
-
-/* The brass bracket the sign hangs from. */
-.bracket {
-  width: min(100%, 34rem);
-  height: var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--color-sign-bracket);
-  box-shadow: var(--shadow-card);
-}
-
-.board {
-  position: relative;
-  margin-top: var(--space-6);
-  padding: var(--space-5) var(--space-6);
-  border: var(--space-1) solid var(--color-sign-bracket);
-  border-radius: var(--radius-md);
-  background: var(--texture-wood-grain), var(--color-sign-board);
-  box-shadow: var(--shadow-panel);
-}
-
-/* Two brass chains from the bracket to the board. */
-.board::before,
-.board::after {
-  content: '';
-  position: absolute;
-  bottom: 100%;
-  width: var(--space-1);
-  height: calc(var(--space-6) + var(--space-1));
-  border-radius: var(--radius-pill);
-  background: var(--color-sign-bracket);
-}
-
-.board::before {
-  left: 18%;
-}
-
-.board::after {
-  right: 18%;
-}
-
-.wordmark {
-  font-family: var(--font-display);
-  font-size: var(--font-size-display);
-  font-weight: var(--font-weight-black);
-  font-variation-settings: var(--fraunces-wonk);
-  line-height: var(--line-height-tight);
-  background: var(--material-brass);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  /* 1px outline: drop-shadow follows the clipped glyphs (text-shadow would paint over the fill). */
-  filter: drop-shadow(1px 0 0 var(--color-wordmark-outline))
-    drop-shadow(-1px 0 0 var(--color-wordmark-outline))
-    drop-shadow(0 1px 0 var(--color-wordmark-outline))
-    drop-shadow(0 -1px 0 var(--color-wordmark-outline));
 }
 
 .tagline {
@@ -79,48 +19,9 @@
   text-align: center;
 }
 
-/* ── Placeholder buttons (replaced by the Button component in Session 4) ── */
 .actions {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   width: min(100%, 20rem);
-}
-
-.button {
-  min-height: calc(var(--hit-min) + var(--space-1));
-  padding: var(--space-3) var(--space-5);
-  border: 0;
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  box-shadow: var(--shadow-card);
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    transform var(--dur-instant) var(--ease-out);
-}
-
-.button:active {
-  transform: translateY(1px);
-  box-shadow: var(--shadow-inset-wood);
-}
-
-.primary {
-  background: var(--material-brass);
-  color: var(--color-text-on-brass);
-  text-shadow: var(--shadow-engraved-text);
-}
-
-.primary:hover {
-  background: var(--material-brass-hover);
-}
-
-.secondary {
-  background: var(--color-action-secondary);
-  color: var(--color-text-on-wood);
-  text-shadow: var(--shadow-carved-text);
-}
-
-.secondary:hover {
-  background: var(--color-action-secondary-hover);
 }
