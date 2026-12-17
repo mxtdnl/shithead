@@ -1,0 +1,316 @@
+/*
+ * Shithead — design tokens
+ * Theme: "The Snug" — a country-pub snug by an inglenook fire.
+ * Source of truth for every colour, type, spacing, elevation, motion and
+ * material value. Documented in DESIGN_STYLE.md. Do not hard-code values
+ * in components: reference these custom properties.
+ *
+ * Layers:
+ *   1. Primitive tokens   (--oak-700, --brass-400 …)     raw palette, never used directly in components
+ *   2. Semantic tokens    (--color-text-on-wood …)        what components use
+ *   3. Material tokens    (--material-brass …)            composite backgrounds
+ *   4. Scale tokens       (space, radius, type, motion, z-index, card sizes)
+ */
+
+/* Animatable fire intensity. Set on :root (document.documentElement) only:
+   material tokens below resolve it at :root. 0 = embers, 1 = idle, 1.6 = burn flare. */
+@property --fire-intensity {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+:root {
+  /* ───────────────────────── 1. PRIMITIVES ───────────────────────── */
+
+  /* Oak — table, panelling, frames */
+  --oak-950: #1c120b;
+  --oak-900: #2a1a10;
+  --oak-800: #3b2416;
+  --oak-700: #553420;
+  --oak-600: #74492b;
+  --oak-550: #835232;   /* hover step between 600 and 500; 5.65:1 with parchment-100 */
+  --oak-500: #96643c;
+  --oak-400: #b5845a;
+  --oak-300: #cfa77f;
+
+  /* Ember — fire, active turn, burn moments */
+  --ember-700: #8e2f12;
+  --ember-600: #b4441e;
+  --ember-500: #d9622b;
+  --ember-400: #f08a3c;
+  --ember-300: #f7b267;
+  --ember-200: #fcd9a0;
+
+  /* Brass — primary actions, fittings, selection */
+  --brass-700: #6e5222;
+  --brass-600: #8c6a2f;
+  --brass-500: #b8913f;
+  --brass-400: #d4af5f;
+  --brass-300: #e6cb8a;
+  --brass-200: #f1e2b8;
+
+  /* Parchment — card stock, menus, input fields */
+  --parchment-50: #fbf7ee;
+  --parchment-100: #f6eedd;
+  --parchment-200: #ede0c4;
+  --parchment-300: #dfcba4;
+  --parchment-400: #c9b083;
+
+  /* Stout — ink, black suits, deepest shadow */
+  --stout-900: #17120e;
+  --stout-800: #241c16;
+  --stout-700: #3a2f27;
+  --stout-600: #5a4c40;
+
+  /* Claret — red suits, danger */
+  --claret-800: #5e1519;
+  --claret-700: #7e1d22;
+  --claret-600: #a3262b;
+  --claret-500: #c23a3f;
+  --claret-300: #efa49d;
+
+  /* Racing green — card backs, success, online status */
+  --green-900: #122a1f;
+  --green-800: #1b3a2b;
+  --green-700: #24503b;
+  --green-600: #2f6a4d;
+  --green-400: #6fa383;
+
+  /* Chalkboard */
+  --slate-900: #1e2326;
+  --slate-800: #2a3135;
+  --chalk-100: #eceae2;
+  --chalk-300: #c9c6bc;
+  --chalk-yellow: #f3de8a;
+  --chalk-pink: #f2a7a0;
+
+  /* ───────────────────────── 2. SEMANTIC COLOUR ───────────────────────── */
+
+  /* Surfaces */
+  --color-room: var(--oak-950);               /* page background / panelled wall */
+  --color-table: var(--oak-700);              /* table top base */
+  --color-table-edge: var(--oak-900);         /* table rim, shadows under seats */
+  --color-panel-wood: var(--oak-800);         /* wooden panels, drawers */
+  --color-panel-paper: var(--parchment-100);  /* menus, dialogs, chat notes */
+  --color-panel-paper-alt: var(--parchment-200);
+  --color-chalkboard: var(--slate-900);
+  --color-chalkboard-frame: var(--oak-600);
+
+  /* Text */
+  --color-text-on-wood: var(--parchment-100);         /* 9.58:1 on oak-700, 12.55:1 on oak-800 */
+  --color-text-on-wood-muted: var(--oak-300);         /* 5.00:1 on oak-700, 6.54:1 on oak-800 */
+  --color-text-on-wood-accent: var(--brass-400);      /* 5.32:1 on oak-700 */
+  --color-text-on-paper: var(--stout-900);            /* 17.39:1 on parchment-50 */
+  --color-text-on-paper-muted: var(--stout-600);      /* 7.16:1 on parchment-100 */
+  --color-text-on-chalk: var(--chalk-100);            /* 13.17:1 on slate-900 */
+  --color-text-on-chalk-muted: var(--chalk-300);      /* 9.28:1 */
+  --color-text-on-chalk-highlight: var(--chalk-yellow); /* 11.81:1 */
+  --color-text-on-brass: var(--stout-900);            /* 8.94:1 on brass-400 */
+  --color-text-on-ember: var(--stout-900);            /* 7.44:1 on ember-400 */
+
+  /* Actions */
+  --color-action-primary: var(--brass-400);
+  --color-action-primary-hover: var(--brass-300);
+  --color-action-primary-pressed: var(--brass-500);
+  --color-action-secondary: var(--oak-600);           /* parchment-100 label: 6.66:1 */
+  --color-action-secondary-hover: var(--oak-550);     /* 5.65:1 */
+  --color-action-danger: var(--claret-600);           /* text parchment-50 on it: 6.84:1 */
+  --color-action-danger-hover: var(--claret-500);
+
+  /* Feedback */
+  --color-success: var(--green-400);                  /* 5.78:1 on oak-900 */
+  --color-success-on-paper: var(--green-700);
+  --color-danger-on-paper: var(--claret-600);         /* 6.34:1 on parchment-100 */
+  --color-danger-on-dark: var(--claret-300);
+  --color-warning: var(--ember-400);                  /* 6.70:1 on oak-900 */
+  --color-turn: var(--ember-400);                     /* active-turn glow */
+
+  /* Presence */
+  --color-presence-online: var(--green-400);
+  --color-presence-away: var(--ember-400);
+  --color-presence-bot: var(--brass-400);
+
+  /* Cards */
+  --color-card-face: var(--parchment-50);
+  --color-card-edge: rgb(23 18 14 / 0.22);
+  --color-suit-red: var(--claret-600);                /* 6.84:1 on card face */
+  --color-suit-black: var(--stout-900);               /* 17.39:1 on card face */
+  --color-card-back: var(--green-800);
+  --color-card-back-pattern: var(--brass-400);
+
+  /* Focus — dual ring reads on both dark wood and light paper */
+  --color-focus-inner: var(--oak-950);
+  --color-focus-outer: var(--ember-300);              /* 7.94:1 vs oak-800 */
+  --focus-ring: 0 0 0 2px var(--color-focus-inner), 0 0 0 4px var(--color-focus-outer);
+
+  /* ───────────────────────── 3. MATERIALS ───────────────────────── */
+
+  /* Fine grain noise; apply as an overlay layer at 0.05–0.12 opacity with mix-blend-mode: overlay or multiply */
+  --texture-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* Oak grain running along horizontal planks */
+  --texture-wood-grain:
+    repeating-linear-gradient(178deg, rgb(255 236 200 / 0.035) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(182deg, rgb(28 18 11 / 0.10) 0 1px, transparent 1px 23px),
+    repeating-linear-gradient(180deg, rgb(28 18 11 / 0.06) 0 3px, transparent 3px 61px);
+
+  /* Plank seams every 140px */
+  --texture-planks: repeating-linear-gradient(180deg, transparent 0 138px, rgb(12 7 4 / 0.45) 138px 140px);
+
+  /* Warm light falling from the fireplace at the top of the scene. Scales with --fire-intensity. */
+  --glow-hearth: radial-gradient(
+    ellipse 80% 55% at 50% 0%,
+    rgb(247 178 103 / calc(0.28 * var(--fire-intensity))) 0%,
+    rgb(217 98 43 / calc(0.12 * var(--fire-intensity))) 40%,
+    transparent 75%
+  );
+
+  /* Darkened corners */
+  --vignette: radial-gradient(ellipse at 50% 40%, transparent 55%, rgb(12 7 4 / 0.55) 100%);
+
+  /* Composite table top. Use with the `background` shorthand. */
+  --material-table:
+    var(--glow-hearth),
+    var(--vignette),
+    var(--texture-planks),
+    var(--texture-wood-grain),
+    var(--color-table);
+
+  /* Brass plaque (primary buttons, seat plaques). Use with `background`.
+     Keep label text vertically centred on the brass-400 band: stout-900 on brass-600 is only 3.73:1. */
+  --material-brass: linear-gradient(180deg, var(--brass-300) 0%, var(--brass-400) 45%, var(--brass-600) 100%);
+  --material-brass-hover: linear-gradient(180deg, var(--brass-200) 0%, var(--brass-300) 45%, var(--brass-500) 100%);
+
+  /* Chalkboard with faint eraser smudges. Use with `background`. */
+  --material-chalkboard:
+    radial-gradient(ellipse at 30% 20%, rgb(236 234 226 / 0.06), transparent 50%),
+    radial-gradient(ellipse at 75% 70%, rgb(236 234 226 / 0.05), transparent 45%),
+    var(--slate-900);
+
+  /* Parchment panel. Use with `background`. */
+  --material-paper:
+    radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 0.35), transparent 60%),
+    var(--parchment-100);
+
+  /* ───────────────────────── 4. SCALES ───────────────────────── */
+
+  /* Typography */
+  --font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-ui: 'Source Sans 3 Variable', 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-chalk: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
+
+  --font-size-xs: 0.75rem;                                       /* 12px — metadata only */
+  --font-size-sm: 0.875rem;                                      /* 14px */
+  --font-size-md: 1rem;                                          /* 16px — body minimum */
+  --font-size-lg: 1.125rem;                                      /* 18px */
+  --font-size-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);        /* 20–24px */
+  --font-size-2xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);          /* 24–32px */
+  --font-size-3xl: clamp(2rem, 1.5rem + 2vw, 3rem);              /* 32–48px */
+  --font-size-display: clamp(2.75rem, 2rem + 4vw, 5rem);         /* 44–80px — wordmark */
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-black: 900;
+
+  --line-height-tight: 1.1;
+  --line-height-snug: 1.3;
+  --line-height-body: 1.5;
+
+  --letter-spacing-caps: 0.08em;
+
+  /* Fraunces variation presets */
+  --fraunces-soft: 'SOFT' 100, 'WONK' 0;      /* warm, rounded — headings */
+  --fraunces-wonk: 'SOFT' 50, 'WONK' 1;       /* characterful — wordmark only */
+  --fraunces-crisp: 'SOFT' 0, 'WONK' 0;       /* card indices */
+
+  /* Spacing (4px base) */
+  --space-0: 0;
+  --space-1: 0.25rem;  /* 4 */
+  --space-2: 0.5rem;   /* 8 */
+  --space-3: 0.75rem;  /* 12 */
+  --space-4: 1rem;     /* 16 */
+  --space-5: 1.5rem;   /* 24 */
+  --space-6: 2rem;     /* 32 */
+  --space-7: 3rem;     /* 48 */
+  --space-8: 4rem;     /* 64 */
+
+  /* Radii */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --card-radius-ratio: 0.07;  /* card corner = calc(card width * ratio); avoids elliptical % corners */
+
+  /* Elevation — light comes from the fire (top), so shadows fall downward */
+  --shadow-card: 0 1px 1px rgb(28 18 11 / 0.35), 0 3px 6px rgb(28 18 11 / 0.30);
+  --shadow-card-lifted: 0 6px 10px rgb(28 18 11 / 0.35), 0 14px 24px rgb(28 18 11 / 0.30);
+  --shadow-panel: 0 8px 24px rgb(12 7 4 / 0.5);
+  --shadow-modal: 0 18px 48px rgb(12 7 4 / 0.65);
+  --shadow-inset-wood: inset 0 2px 6px rgb(12 7 4 / 0.6);
+  --shadow-engraved-text: 0 1px 0 rgb(241 226 184 / 0.6);    /* text on brass */
+  --shadow-carved-text: 0 -1px 0 rgb(12 7 4 / 0.8);          /* text on wood */
+
+  /* Glows */
+  --glow-turn: 0 0 0 2px var(--ember-400), 0 0 18px 4px rgb(240 138 60 / 0.55);
+  --glow-select: 0 0 0 2px var(--brass-400), 0 0 12px 2px rgb(212 175 95 / 0.5);
+  --glow-playable: 0 6px 14px -4px rgb(240 138 60 / 0.55);
+
+  /* Cards — 5:7 poker proportion */
+  --card-aspect: 5 / 7;
+  --card-w-hand: clamp(56px, 11vw, 104px);
+  --card-w-pile: clamp(64px, 10vw, 112px);
+  --card-w-table: clamp(44px, 6.5vw, 84px);     /* own up/down cards */
+  --card-w-opponent: clamp(28px, 4vw, 56px);
+  --card-fan-overlap: -38%;                     /* hand fan margin-inline-start */
+  --card-lift-hover: -4px;
+  --card-lift-selected: -12px;
+
+  /* Touch targets */
+  --hit-min: 44px;
+
+  /* Motion */
+  --dur-instant: 80ms;
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 360ms;
+  --dur-burn: 700ms;
+  --dur-deal-stagger: 45ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-settle: cubic-bezier(0.34, 1.56, 0.64, 1);   /* slight overshoot when a card lands */
+  --ease-toss: cubic-bezier(0.5, 0, 0.75, 0);          /* accelerating into the fire */
+
+  /* Layers */
+  --z-table: 0;
+  --z-pile: 10;
+  --z-cards: 20;
+  --z-hand: 30;
+  --z-chrome: 40;
+  --z-drawer: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+
+  /* Breakpoints (reference only — CSS custom properties cannot be used in media queries) */
+  --bp-sm: 480px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1440px;
+
+  color-scheme: dark;
+}
+
+/* Reduced motion: collapse durations; components must also skip flicker, particles and arcs. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 1ms;
+    --dur-base: 120ms;
+    --dur-slow: 120ms;
+    --dur-burn: 200ms;
+    --dur-deal-stagger: 0ms;
+    --ease-settle: var(--ease-out);
+  }
+}
