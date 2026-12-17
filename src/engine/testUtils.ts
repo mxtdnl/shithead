@@ -50,3 +50,24 @@ export function playState(opts: {
     winner: null,
   });
 }
+/**
+ * Mimics a write then read: empty strings, nulls and empty objects vanish, and
+ * an object whose keys are all array indices comes back as an array (missing
+ * indices are holes). Arrays are written as index-keyed objects first.
+ */
+export function simulateRtdb(value: unknown): unknown {
+  if (value === null || value === '' || value === undefined) return undefined;
+  if (typeof value !== 'object') return value;
+  const entries: [string, unknown][] = [];
+  for (const [key, child] of Object.entries(value)) {
+    const stored = simulateRtdb(child);
+    if (stored !== undefined) entries.push([key, stored]);
+  }
+  if (entries.length === 0) return undefined;
+  if (entries.every(([key]) => /^(0|[1-9]\d*)$/.test(key))) {
+    const out: unknown[] = [];
+    for (const [key, child] of entries) out[Number(key)] = child;
+    return Array.from(out);
+  }
+  return Object.fromEntries(entries);
+}

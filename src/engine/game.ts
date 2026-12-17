@@ -1,9 +1,9 @@
 // Game creation and state transitions (README "Deal", "Rearranging", "Resolving a play").
 
 import { fullDeck, rankOf, SEAT_IDS, type Card, type SeatId } from './cards';
-import { shuffle, type Rng } from './rng';
+import { randomInt, shuffle, type Rng } from './rng';
 import { isLegalRank, isQuartetOnTop } from './rules';
-import type { GameState, LastAction, Move, PlayerState, Result, RuleErrorCode } from './types';
+import type { GameState, Move, PlayerState, Result, RuleErrorCode } from './types';
 
 export interface CreateGameOptions {
   order: SeatId[];
@@ -147,6 +147,25 @@ function removeCards(from: readonly Card[], cards: readonly Card[]): Card[] | nu
   return rest;
 }
 
+export type Source = 'hand' | 'up' | 'down' | 'none';
+
+/**
+ * The source a seat must play from (README "Card sources"): hand while it holds
+ * any; upcards once the hand and stock are empty; downcards once the upcards are
+ * gone too. Throws if the hand is empty while the stock still has cards, which
+ * the rules never allow (every play draws back up to three).
+ */
+export function currentSource(state: GameState, seat: SeatId): Source {
+  const p = state.players[seat];
+  if (p.hand.length > 0) return 'hand';
+  if (state.stock.length > 0) {
+    throw new Error(`Broken state: ${seat} has an empty hand while the stock has cards.`);
+  }
+  if (p.up.length > 0) return 'up';
+  if (p.down.some((c) => c !== null)) return 'down';
+  return 'none';
+}
+
 /** Applies a move. Never mutates `state`; on success returns a new state with version + 1. */
 export function applyMove(state: GameState, move: Move): Result<GameState> {
   if (!state.order.includes(move.seat)) {
@@ -159,11 +178,10 @@ export function applyMove(state: GameState, move: Move): Result<GameState> {
       return applyReady(state, move.seat);
     case 'play':
       return applyPlay(state, move.seat, move.cards);
+    case 'playDown':
+      return applyPlayDown(state, move.seat, move.slot);
     case 'pickup':
       return applyPickup(state, move.seat);
-    case 'playDown':
-      if (state.phase !== 'play') return fail('WRONG_PHASE', 'The game is not in play.');
-      return fail('WRONG_SOURCE', 'Playing downcards is not supported yet.');
   }
 }
 
@@ -216,16 +234,77 @@ function applyPlay(state: GameState, seat: SeatId, cards: readonly Card[]): Resu
     return fail('MIXED_RANKS', 'All cards in a play must be the same rank.');
   }
   const player = state.players[seat];
-  // Session 2 supports the hand source only; upcards and downcards arrive in Session 3.
-  if (player.hand.length === 0) {
-    return fail('WRONG_SOURCE', 'Playing upcards is not supported yet.');
+  const source = currentSource(state, seat);
+  if (source === 'down' || source === 'none') {
+    return fail('WRONG_SOURCE', 'Choose one of your downcards.');
   }
-  const hand = removeCards(player.hand, cards);
-  if (hand === null) return fail('CARD_NOT_IN_SOURCE', 'Those cards are not all in your hand.');
+  const own = source === 'hand' ? player.hand : player.up;
+  const rest = removeCards(own, cards);
+  if (rest === null) {
+    const other = [...(source === 'hand' ? player.up : player.hand), ...player.down];
+    if (cards.some((c) => !own.includes(c) && other.includes(c))) {
+      return fail(
+        'WRONG_SOURCE',
+        source === 'hand'
+          ? 'Play from your hand until it is empty.'
+          : 'Play from your upcards until they are gone.',
+      );
+    }
+    return fail(
+      'CARD_NOT_IN_SOURCE',
+      source === 'hand'
+        ? 'Those cards are not all in your hand.'
+        : 'Those cards are not all upcards.',
+    );
+  }
   if (!isLegalRank(rank, state.pile)) {
     return fail('ILLEGAL_RANK', 'That card cannot be played on the pile.');
   }
+  const newPlayer: PlayerState =
+    source === 'hand' ? { ...player, hand: rest } : { ...player, up: rest };
+  return ok(resolvePlay(state, seat, newPlayer, cards, source));
+}
 
+function applyPlayDown(state: GameState, seat: SeatId, slot: number): Result<GameState> {
+  const turnError = checkTurn(state, seat);
+  if (turnError) return turnError;
+  if (currentSource(state, seat) !== 'down') {
+    return fail('WRONG_SOURCE', 'Downcards come last: play your hand and upcards first.');
+  }
+  const player = state.players[seat];
+  const card = slot === 0 || slot === 1 || slot === 2 ? player.down[slot] : undefined;
+  if (card === undefined || card === null) {
+    return fail('SLOT_EMPTY', 'That downcard has already been played.');
+  }
+  const down = [...player.down];
+  down[slot] = null;
+  const newPlayer: PlayerState = { ...player, down };
+  if (isLegalRank(rankOf(card), state.pile)) {
+    return ok(resolvePlay(state, seat, newPlayer, [card], 'down'));
+  }
+  // Illegal: the card goes on the pile and the player picks the whole lot up.
+  const pile = [...state.pile, card];
+  return ok({
+    ...state,
+    version: state.version + 1,
+    pile: [],
+    players: withPlayer(state, seat, { ...newPlayer, hand: [...newPlayer.hand, ...pile] }),
+    turn: nextSeat(state.order, seat),
+    last: { type: 'failedDown', seat, card, pickedUp: pile.length },
+  });
+}
+
+/**
+ * README "Resolving a play, in order". `player` already has the played cards
+ * removed from their source.
+ */
+function resolvePlay(
+  state: GameState,
+  seat: SeatId,
+  player: PlayerState,
+  cards: readonly Card[],
+  source: 'hand' | 'up' | 'down',
+): GameState {
   // 1. Place the cards.
   let pile = [...state.pile, ...cards];
   // 2. Burn check.
@@ -240,25 +319,24 @@ function applyPlay(state: GameState, seat: SeatId, cards: readonly Card[]): Resu
     pile = [];
   }
   // 3. Draw.
-  const drew = Math.max(0, Math.min(HAND_TARGET - hand.length, state.stock.length));
-  const newHand = [...hand, ...state.stock.slice(0, drew)];
-  const stock = state.stock.slice(drew);
-  const newPlayer: PlayerState = { ...player, hand: newHand };
-
-  const last: LastAction = { type: 'play', seat, cards: [...cards], source: 'hand', burned, drew };
+  const drew = Math.max(0, Math.min(HAND_TARGET - player.hand.length, state.stock.length));
+  const newPlayer: PlayerState = {
+    ...player,
+    hand: [...player.hand, ...state.stock.slice(0, drew)],
+  };
   const base: GameState = {
     ...state,
     version: state.version + 1,
-    stock,
+    stock: state.stock.slice(drew),
     pile,
     burnedCount,
     players: withPlayer(state, seat, newPlayer),
-    last,
+    last: { type: 'play', seat, cards: [...cards], source, burned, drew },
   };
   // 4. Win check.
-  if (hasNoCards(newPlayer)) return ok({ ...base, phase: 'finished', winner: seat });
+  if (hasNoCards(newPlayer)) return { ...base, phase: 'finished', winner: seat };
   // 5. Next turn.
-  return ok({ ...base, turn: burned ? seat : nextSeat(state.order, seat) });
+  return { ...base, turn: burned ? seat : nextSeat(state.order, seat) };
 }
 
 function applyPickup(state: GameState, seat: SeatId): Result<GameState> {
@@ -274,4 +352,42 @@ function applyPickup(state: GameState, seat: SeatId): Result<GameState> {
     turn: nextSeat(state.order, seat),
     last: { type: 'pickup', seat, pickedUp: state.pile.length },
   });
+}
+
+/** Cards held by each seat in the game: hand + upcards + remaining downcards. */
+export function cardCounts(state: GameState): Record<SeatId, number> {
+  const counts = {} as Record<SeatId, number>;
+  for (const seat of state.order) {
+    const p = state.players[seat];
+    counts[seat] = p.hand.length + p.up.length + p.down.filter((c) => c !== null).length;
+  }
+  return counts;
+}
+
+/**
+ * README "End of the game": the seats holding the most cards when the game
+ * ended, every tied seat included, in turn order. Empty until the game is finished.
+ */
+export function shitheads(state: GameState): SeatId[] {
+  if (state.phase !== 'finished') return [];
+  const counts = cardCounts(state);
+  const most = Math.max(...state.order.map((s) => counts[s]));
+  return state.order.filter((s) => counts[s] === most);
+}
+
+/**
+ * README "Who goes first": a random seat for the first game; otherwise the
+ * previous game's Shithead, ties broken randomly; a random seat if none of
+ * them is still in `order`.
+ */
+export function chooseFirstSeat(opts: {
+  order: readonly SeatId[];
+  previousShitheads: readonly SeatId[] | null;
+  rng: Rng;
+}): SeatId {
+  const { order, previousShitheads, rng } = opts;
+  if (order.length === 0) throw new Error('chooseFirstSeat needs at least one seat.');
+  const surviving = (previousShitheads ?? []).filter((s) => order.includes(s));
+  const pool = surviving.length > 0 ? surviving : order;
+  return pool[randomInt(rng, pool.length)] as SeatId;
 }

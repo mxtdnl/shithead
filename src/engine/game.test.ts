@@ -273,7 +273,7 @@ describe('playing from the hand', () => {
       'an upcard while holding a hand',
       playState({}),
       { type: 'play', seat: 's0', cards: ['8C'] },
-      'CARD_NOT_IN_SOURCE',
+      'WRONG_SOURCE',
     ],
     [
       'the same card twice',
@@ -285,7 +285,7 @@ describe('playing from the hand', () => {
       'a hand card with a matching upcard',
       playState({ players: { s0: player(['8D'], ['8C']) } }),
       { type: 'play', seat: 's0', cards: ['8D', '8C'] },
-      'CARD_NOT_IN_SOURCE',
+      'WRONG_SOURCE',
     ],
     [
       'a rank too low',
@@ -300,13 +300,7 @@ describe('playing from the hand', () => {
       'ILLEGAL_RANK',
     ],
     [
-      'an upcard with an empty hand (Session 3)',
-      playState({ players: { s0: player([], ['8C']) } }),
-      { type: 'play', seat: 's0', cards: ['8C'] },
-      'WRONG_SOURCE',
-    ],
-    [
-      'a downcard (Session 3)',
+      'a downcard while holding a hand',
       playState({}),
       { type: 'playDown', seat: 's0', slot: 0 },
       'WRONG_SOURCE',
@@ -506,7 +500,7 @@ describe('turn order', () => {
   });
 });
 
-describe('win check (placeholder until Session 3)', () => {
+describe('win check from the hand', () => {
   it('a player with no cards anywhere after a play wins and the game ends', () => {
     const state = playState({ players: { s0: player(['9C']) } });
     const next = apply(state, { type: 'play', seat: 's0', cards: ['9C'] });
