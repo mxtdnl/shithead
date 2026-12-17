@@ -72,9 +72,12 @@
   font-size: var(--font-size-sm);
 }
 
-code {
-  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+/* Token names use the bundled UI face, not a system monospace, so baselines match on every machine. */
+.page code {
+  font-family: var(--font-ui);
   font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-semibold);
 }
 
 .row {

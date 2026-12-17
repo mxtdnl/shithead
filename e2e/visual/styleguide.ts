@@ -30,6 +30,7 @@ export async function snapshotSections(page: Page) {
   for (const id of SECTIONS) {
     const section = page.locator(`[data-visual="${id}"]`);
     await section.scrollIntoViewIfNeeded();
-    await expect(section).toHaveScreenshot(`${id}.png`);
+    // Soft, so one run reports every section that differs.
+    await expect.soft(section).toHaveScreenshot(`${id}.png`);
   }
 }
