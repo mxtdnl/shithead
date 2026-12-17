@@ -136,7 +136,7 @@ Scale: `--font-size-xs` (12px) to `--font-size-display` (44–80px, fluid). Rule
 - Text carved into wood uses `--shadow-carved-text`; text engraved on brass uses `--shadow-engraved-text`.
 - British English throughout.
 
-**Wordmark:** "Shithead" in Fraunces 900, `--fraunces-wonk`, `--font-size-display`, brass gradient fill (`background: var(--material-brass); background-clip: text; color: transparent`) with a 1px oak-950 outline shadow, mounted on a hanging pub-sign board (oak-800, brass-500 brackets).
+**Wordmark:** "Shithead" in Fraunces 900, `--fraunces-wonk`, `--font-size-display`, brass gradient fill (`background: var(--material-brass); background-clip: text; color: transparent`) with a 1px oak-950 outline shadow, mounted on a hanging pub-sign board (oak-800, brass-500 brackets). Semantic tokens: `--color-sign-board`, `--color-sign-bracket`, `--color-wordmark-outline`.
 
 ---
 

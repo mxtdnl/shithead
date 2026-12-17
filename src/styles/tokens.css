@@ -96,6 +96,9 @@
   --color-panel-paper-alt: var(--parchment-200);
   --color-chalkboard: var(--slate-900);
   --color-chalkboard-frame: var(--oak-600);
+  --color-sign-board: var(--oak-800);         /* hanging pub sign (wordmark, winner sign) */
+  --color-sign-bracket: var(--brass-500);     /* sign brackets, chains and frame */
+  --color-wordmark-outline: var(--oak-950);   /* 1px outline around the brass wordmark */
 
   /* Text */
   --color-text-on-wood: var(--parchment-100);         /* 9.58:1 on oak-700, 12.55:1 on oak-800 */
