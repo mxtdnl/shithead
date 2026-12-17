@@ -4,3 +4,6 @@ export * from './rng';
 export * from './types';
 export * from './rules';
 export * from './game';
+export * from './legal';
+export * from './describe';
+export * from './serialise';
