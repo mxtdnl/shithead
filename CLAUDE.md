@@ -69,6 +69,7 @@ The decisions in `BUILD_PLAN.md` §2 are **locked**. Do not change them, or work
 - Chromium is preinstalled at `/opt/pw-browsers/chromium`. If Playwright cannot find a browser (its expected build differs from the preinstalled one), run with `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
 - **Never run `playwright install`** in a cloud session.
 - Run Playwright with `--trace off` (the config default) unless debugging a failure.
+- **Visual baselines** (`e2e/visual/*-snapshots/`) are recorded by CI's Chromium, not the cloud session's: the two builds rasterise text differently, so baselines recorded here fail in CI. After a deliberate visual change, add the label `update-visual-baselines` to the PR; `.github/workflows/visual-baselines.yml` re-records them and commits to the branch (then push a follow-up commit so CI runs). Locally, expect the visual tests to differ by a few per cent; don't commit locally recorded baselines.
 
 ## Git
 
