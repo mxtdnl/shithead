@@ -17,6 +17,7 @@ export const SECTIONS = [
   'feedback',
   'overlays',
   'signs',
+  'scene',
 ] as const;
 
 export async function openStyleguide(page: Page) {

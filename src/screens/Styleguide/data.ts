@@ -90,6 +90,14 @@ export const PRIMITIVES: ReadonlyArray<{
       ['--chalk-pink', '#F2A7A0'],
     ],
   },
+  {
+    family: 'Stone',
+    steps: [
+      ['--stone-400', '#5E564D'],
+      ['--stone-500', '#4A433C'],
+      ['--stone-900', '#2B2622'],
+    ],
+  },
 ];
 
 export const SEMANTIC: ReadonlyArray<{
@@ -171,6 +179,25 @@ export const SEMANTIC: ReadonlyArray<{
       ['--color-card-power-mark', 'stout-600'],
       ['--color-court-frame-red', 'claret-700'],
       ['--color-court-frame-black', 'stout-800'],
+    ],
+  },
+  {
+    group: 'Fire and table',
+    tokens: [
+      ['--color-flame-core', 'ember-200'],
+      ['--color-flame-mid', 'ember-400'],
+      ['--color-flame-edge', 'ember-600'],
+      ['--color-ember-spark', 'ember-300'],
+      ['--color-log', 'oak-900'],
+      ['--color-log-crack', 'ember-500'],
+      ['--color-firebox', 'oak-950'],
+      ['--color-stone', 'stone-400'],
+      ['--color-stone-dark', 'stone-500'],
+      ['--color-mortar', 'stone-900'],
+      ['--color-lintel', 'oak-800'],
+      ['--color-skirting', 'oak-900'],
+      ['--color-text-fire-count', 'ember-400'],
+      ['--color-pile-three-outline', 'parchment-100'],
     ],
   },
   {

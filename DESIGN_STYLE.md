@@ -66,6 +66,8 @@ The screen is a single scene, viewed from the player's chair.
 
 On phones, opponents are ordered left-to-right in clockwise turn order.
 
+`layoutSeats(playerCount, viewerSeatIndex, breakpoint)` in `src/ui/table/layoutSeats.ts` computes these positions (pure, unit-tested); `<TableScene />` places a seat in the grid area named by its slot. Breakpoints: phone < 768px, tablet 768–1023px, desktop ≥ 1024px. On phones `SeatPlaque` takes `compact`: name, presence dot (label in its title and for screen readers), hand and down counts on two lines, and overlapping miniature upcards.
+
 ---
 
 ## 3. Colour
@@ -82,6 +84,7 @@ On phones, opponents are ordered left-to-right in clockwise turn order.
 | **Claret** | Red suits, danger | 800 `#5E1519` · 700 `#7E1D22` · 600 `#A3262B` · 500 `#C23A3F` · 300 `#EFA49D` |
 | **Racing green** | Card backs, success, online | 900 `#122A1F` · 800 `#1B3A2B` · 700 `#24503B` · 600 `#2F6A4D` · 400 `#6FA383` |
 | **Chalkboard** | Scores, room code | slate-900 `#1E2326` · slate-800 `#2A3135` · chalk-100 `#ECEAE2` · chalk-300 `#C9C6BC` · chalk-yellow `#F3DE8A` · chalk-pink `#F2A7A0` |
+| **Stone** | Fireplace surround only | 400 `#5E564D` · 500 `#4A433C` · 900 `#2B2622` (mortar) |
 
 Rules:
 - Components use **semantic** tokens (`--color-text-on-wood`), never primitives (`--oak-300`). Add a semantic token if one is missing.
@@ -142,6 +145,20 @@ Semantic tokens added for the Session 4 components. Use these, not the primitive
 | `--color-modal-frame` | oak-800 | Oak frame around parchment dialogs |
 | `--color-shadow-soft` | oak-950 at 40% | `drop-shadow()` under table objects (beer mat) |
 
+Semantic tokens added for the Session 5 scene:
+
+| Token | Value | Use |
+|---|---|---|
+| `--color-flame-core` / `-mid` / `-edge` | ember-200 / ember-400 / ember-600 | Flame particle gradient (canvas reads them at mount) and the static fire |
+| `--color-ember-spark` | ember-300 | Rising embers |
+| `--color-log` / `--color-log-crack` | oak-900 / ember-500 | Logs and their glowing cracks |
+| `--color-firebox` | oak-950 | The dark opening behind the flames |
+| `--color-stone` / `-dark` / `--color-mortar` | stone-400 / stone-500 / stone-900 | Fireplace surround |
+| `--color-lintel` | oak-800 | Oak beam over the fire |
+| `--color-wall-seam` / `--color-skirting` | `rgb(12 7 4 / 0.55)` / oak-900 | Wall panel seams; band where the wall meets the table |
+| `--color-text-fire-count` | ember-400 | "12 in the fire", on an oak-800 chip (5.80:1) |
+| `--color-pile-three-outline` | parchment-100 | Dashed outline round a 3 on the pile |
+
 ---
 
 ## 4. Typography
@@ -172,6 +189,7 @@ Scale: `--font-size-xs` (12px) to `--font-size-display` (44–80px, fluid), plus
 - **Elevation:** `--shadow-card` (resting), `--shadow-card-lifted` (hover/selected/in flight), `--shadow-panel` (chrome), `--shadow-modal` (dialogs), `--shadow-inset-wood` (recessed trays, e.g. the rearrange tray).
 - **Z-order:** use the `--z-*` scale only.
 - **Borders:** `--border-hairline` (1px), `--border-rule` (2px: input ink line), `--border-frame` (10px: chalkboard frame).
+- **Scene sizes:** `--fire-band-height` (18dvh) and `--fire-band-height-phone` (10dvh); `--hearth-width` (fluid, 10–30rem) and `--hearth-width-phone` (8.5rem); `--wall-panel-width` (180px); `--stone-tile` (one repeat of the stonework). Inside the scene, card widths are also capped by height (`--scene-card-w-hand|pile|table|opponent`) so the whole table fits one screen; `TableScene` re-points `--card-w-*` at them.
 - **Component sizes:** `--button-min-height` (48px), `--icon-size-ui` (20px), `--icon-size-button` (24px), `--icon-stroke` (1.75), `--presence-dot` (10px), `--rail-width` (320px: right rail, drawer), `--modal-width` (32rem), `--toast-width` (24rem), `--sheet-max-height` (85dvh), `--beer-mat-size` (1.9 × pile card width).
 - **Opacity:** `--opacity-disabled` (0.55) for disabled controls only.
 - **Hit targets:** every interactive element is at least `--hit-min` (44px) in both dimensions; for overlapping hand cards the exposed strip plus the lift area must meet this.
@@ -182,8 +200,8 @@ Scale: `--font-size-xs` (12px) to `--font-size-display` (44–80px, fluid), plus
 
 | Material | Token | Recipe |
 |---|---|---|
-| Oak table | `--material-table` | Hearth glow + vignette + plank seams (every 140px) + three grain layers + `--color-table`. Overlay `--texture-noise` in a `::after` at 0.08 opacity, `mix-blend-mode: overlay`. |
-| Wall panelling | — | `--color-room` with vertical panel seams (`repeating-linear-gradient(90deg …)`) every 180px and a darker skirting band at the table line. |
+| Oak table | `--material-table` | Hearth glow + vignette + plank seams (every 140px) + three grain layers + `--color-table`. Overlay `--texture-noise` in a `::after` at `--opacity-noise-table` (0.08), `mix-blend-mode: overlay`. |
+| Wall panelling | — | `--color-room` with vertical panel seams (`--color-wall-seam`, every `--wall-panel-width`), firelight that follows `--fire-intensity`, and a `--color-skirting` band at the table line. |
 | Brass | `--material-brass` / `--material-brass-hover` | Vertical gradient brass-300 → 400 → 600; 1px inner highlight (`inset 0 1px 0 rgb(241 226 184 / 0.7)`); two 6px "screw" dots in brass-600 at the ends of wide plaques. |
 | Parchment | `--material-paper` | Parchment-100 with a soft top highlight; overlay noise at 0.05, `multiply`. Slightly irregular edge via `clip-path` polygon on chat notes only. |
 | Chalkboard | `--material-chalkboard` | Slate-900 with two eraser smudges; 10px oak-600 frame with `--shadow-inset-wood`. Chalk text has `text-shadow: 0 0 1px rgb(236 234 226 / 0.4)`. |
@@ -203,6 +221,8 @@ The fireplace is a component (`<Hearth />`), rendered on `<canvas>` with a CSS f
 - **Burn flare:** `flare()` raises base intensity to 1.6 for 200ms and eases back to 1 over 500ms; particle count and size double during the flare.
 - **Performance:** cap at 30 fps; pause when `document.visibilityState === 'hidden'`; render at `devicePixelRatio` up to 2.
 - **Reduced motion:** no canvas animation. Render a static flame (CSS layered gradients) and keep `--fire-intensity` at 1. The burn becomes a 200ms glow pulse only.
+
+**Implementation** (`src/ui/hearth/`): `fire.ts` is the simulation (50 flames, 6 embers at idle; one pre-rendered gradient sprite drawn per particle). `<Hearth />` runs it at ≤ 30 fps, pauses when the tab is hidden or the fire is scrolled off-screen, and writes `--fire-intensity` each frame. Burns call `flare()` from `hearthStore.ts`, which also tells the motion layer where the firebox is. The flare timing is `--dur-flare-hold` (200ms) + `--dur-flare-fade` (500ms); under reduced motion these collapse to a 200ms pulse of `--glow-flare`. `<Hearth measure />` records each frame as a `hearth-frame` performance measure (the styleguide's `?hearthPerf`), which the performance test keeps under 4ms.
 
 ---
 
@@ -233,7 +253,7 @@ Racing-green field (`--color-card-back`) with a brass-400 diamond lattice at 30%
 | Player up/down cards | `--card-w-table` (44–84px) |
 | Opponent up/down cards | `--card-w-opponent` (28–56px) |
 
-Hand cards overlap with `margin-inline-start: var(--card-fan-overlap)` and a gentle arc (±2° per card from centre, max ±12°).
+Hand cards overlap with `margin-inline-start: var(--card-fan-overlap)` (a `--card-fan-ratio` of 0.38 of the card width) and a gentle arc (±2° per card from centre, max ±12°).
 
 ### 8.4 States
 
@@ -257,7 +277,8 @@ Hand cards overlap with `margin-inline-start: var(--card-fan-overlap)` and a gen
   - "7 or lower" — effective top is a 7
   - When one or more 3s hide the effective card, append "(under the 3)": "Beat 9 (under the 3)", "7 or lower (under the 3)"
 - Burned-card count shown as a small ember-glow counter beside the fireplace: "12 in the fire".
-- Stock shows a squared deck with depth proportional to cards remaining and a count; when empty it reads "Last orders — stock's dry".
+- Stock shows a squared deck with depth proportional to cards remaining (one layer per 8 cards, up to 6, offset by `--stock-depth-step`) and a count, "34 in the stock"; when empty it reads "Last orders — stock's dry".
+- **Implementation:** `pileScatter(card)` (`src/ui/table/pileScatter.ts`) hashes the card code to three values in [−1, 1]; CSS multiplies them by `--pile-scatter-rotate` (6deg) and `--pile-scatter-offset`. A 3 uses `--opacity-pile-three` and `--color-pile-three-outline`. The beer mat is `--beer-mat-ratio` (1.9) pile-card widths across.
 
 ---
 
@@ -313,6 +334,8 @@ Rules:
 - Game state updates are applied immediately; animation is presentational and must never block input for longer than its duration.
 - `prefers-reduced-motion: reduce`: tokens collapse durations (see `tokens.css`); components replace arcs and flips with cross-fades, disable particles and flicker, and keep the swing-in as a fade.
 
+**Motion layer** (`src/ui/motion/`): every card carries `data-motion-key` — its card code, or a slot name such as `down:0:1` for a face-down card — so it keeps its identity whichever part of the tree renders it. `<TableScene cue={…} />` measures every keyed card after each commit; when a new `MotionCue` arrives (deal, play, draw, pickup, burn, flip) it FLIPs cards from their old positions with the Web Animations API, animating the individual `translate`, `scale` and `rotate` properties (never `transform`, which the pile scatter and selection lift own). Cards that left the table become ghosts in a `pointer-events: none` layer at `--z-flight`; a burn flies them to the hearth and calls `flare()`. A newer cue finishes the old one at once, so motion never blocks input. Containers mark where a card is with `data-zone` (`hand`, `up`, `down`, `pile`) and seats with `data-seat-anchor`. Tokens: `--motion-arc-lift` (how high a played card arcs), `--motion-shake` (±4px failed-downcard shake, 3 cycles), `--dur-flare-hold`, `--dur-flare-fade`.
+
 ---
 
 ## 12. Sound
@@ -347,6 +370,8 @@ Warm, wry, brief — the tone of a good landlord. British English. The game's na
 | Burn | "Into the fire!" |
 | Quartet burn | "Four of a kind — into the fire!" |
 | Stock empty | "Last orders — stock's dry" |
+| Stock count | "{n} in the stock" |
+| Burned count | "{n} in the fire" |
 | Failed downcard | "{Name} turned a {card}. Pick up!" |
 | Disconnected | "{Name} stepped outside" |
 | Bot takeover | "The landlord's playing for {Name}" |
