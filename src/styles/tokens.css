@@ -119,7 +119,11 @@
   --color-action-secondary: var(--oak-600);           /* parchment-100 label: 6.66:1 */
   --color-action-secondary-hover: var(--oak-550);     /* 5.65:1 */
   --color-action-danger: var(--claret-600);           /* text parchment-50 on it: 6.84:1 */
-  --color-action-danger-hover: var(--claret-500);
+  --color-action-danger-hover: var(--claret-500);     /* parchment-50 on it: 4.95:1 (18px semibold label) */
+  --color-text-on-danger: var(--parchment-50);        /* 6.84:1 on claret-600 */
+  --color-brass-highlight: rgb(241 226 184 / 0.7);    /* 1px top highlight on brass */
+  --color-oak-highlight: var(--oak-400);              /* 1px top highlight on oak buttons */
+  --color-brass-screw: var(--brass-600);              /* screw dots at the ends of wide plaques */
 
   /* Feedback */
   --color-success: var(--green-400);                  /* 5.78:1 on oak-900 */
@@ -141,6 +145,27 @@
   --color-suit-black: var(--stout-900);               /* 17.39:1 on card face */
   --color-card-back: var(--green-800);
   --color-card-back-pattern: var(--brass-400);
+  --color-card-back-border: var(--parchment-50);     /* inner border of the back */
+  --color-card-back-medallion: var(--green-900);     /* oval behind the brass flame */
+  --color-card-flourish: var(--brass-400);           /* court-card corners, A♠ ring, back medallion */
+  --color-card-power-mark: var(--stout-600);         /* power glyphs under the index: 7.72:1 on card face */
+  --color-court-frame-red: var(--claret-700);        /* double rule on ♥ ♦ courts */
+  --color-court-frame-black: var(--stout-800);       /* double rule on ♠ ♣ courts */
+
+  /* Table objects */
+  --color-beer-mat: var(--parchment-200);
+  --color-beer-mat-ring: var(--claret-700);          /* rim and lettering: 7.70:1 on parchment-200 */
+
+  /* Seats and turn */
+  --color-text-turn: var(--ember-400);               /* "{Name}'s round" on wood: 5.80:1 on oak-800 */
+  --color-text-on-chalk-shithead: var(--chalk-pink); /* 8.17:1 on slate-900 */
+
+  /* Inputs */
+  --color-ink-line: var(--stout-700);                /* 2px rule under text inputs */
+
+  /* Overlays */
+  --color-scrim: rgb(12 7 4 / 0.6);                  /* behind modals, drawers and sheets */
+  --color-modal-frame: var(--oak-800);               /* oak frame around parchment dialogs */
 
   /* Focus — dual ring reads on both dark wood and light paper */
   --color-focus-inner: var(--oak-950);
@@ -210,6 +235,7 @@
   --font-size-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);        /* 20–24px */
   --font-size-2xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);          /* 24–32px */
   --font-size-3xl: clamp(2rem, 1.5rem + 2vw, 3rem);              /* 32–48px */
+  --font-size-chalk: 1.25rem;                                    /* 20px — Caveat minimum; chalkboard tables */
   --font-size-display: clamp(2.75rem, 2rem + 4vw, 5rem);         /* 44–80px — wordmark */
 
   --font-weight-regular: 400;
@@ -256,6 +282,8 @@
   --shadow-inset-wood: inset 0 2px 6px rgb(12 7 4 / 0.6);
   --shadow-engraved-text: 0 1px 0 rgb(241 226 184 / 0.6);    /* text on brass */
   --shadow-carved-text: 0 -1px 0 rgb(12 7 4 / 0.8);          /* text on wood */
+  --color-shadow-soft: rgb(28 18 11 / 0.4);                  /* drop-shadow() under table objects */
+  --shadow-chalk-text: 0 0 1px rgb(236 234 226 / 0.4);        /* chalk on the board */
 
   /* Glows */
   --glow-turn: 0 0 0 2px var(--ember-400), 0 0 18px 4px rgb(240 138 60 / 0.55);
@@ -271,9 +299,31 @@
   --card-fan-overlap: -38%;                     /* hand fan margin-inline-start */
   --card-lift-hover: -4px;
   --card-lift-selected: -12px;
+  --beer-mat-size: calc(var(--card-w-pile) * 1.9);
 
   /* Touch targets */
   --hit-min: 44px;
+  --button-min-height: 48px;    /* primary/secondary buttons (DESIGN_STYLE §9) */
+
+  /* Borders */
+  --border-hairline: 1px;
+  --border-rule: 2px;           /* ink line under inputs, court-card rules */
+  --border-frame: 10px;         /* chalkboard frame */
+
+  /* Icons (lucide-react and src/ui/icons) */
+  --icon-size-ui: 20px;
+  --icon-size-button: 24px;
+  --icon-stroke: 1.75;
+  --presence-dot: 10px;
+
+  /* Component widths */
+  --rail-width: 320px;          /* desktop right rail and tablet drawer */
+  --modal-width: 32rem;
+  --toast-width: 24rem;
+  --sheet-max-height: 85dvh;
+
+  /* Opacity */
+  --opacity-disabled: 0.55;     /* disabled controls (exempt from text contrast, WCAG 1.4.3) */
 
   /* Motion */
   --dur-instant: 80ms;
@@ -282,6 +332,7 @@
   --dur-slow: 360ms;
   --dur-burn: 700ms;
   --dur-deal-stagger: 45ms;
+  --dur-swing: 600ms;          /* winner sign swing-in */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-settle: cubic-bezier(0.34, 1.56, 0.64, 1);   /* slight overshoot when a card lands */
@@ -314,6 +365,7 @@
     --dur-slow: 120ms;
     --dur-burn: 200ms;
     --dur-deal-stagger: 0ms;
+    --dur-swing: 120ms;
     --ease-settle: var(--ease-out);
   }
 }

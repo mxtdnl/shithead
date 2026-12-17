@@ -1,2 +1,27 @@
-// Design-system components, cards, hearth, icons and motion (Sessions 4–5).
+// Design-system components, cards and icons (Session 4). Hearth and motion follow in Session 5.
+export { ActionBar, playLabel, type ActionBarProps, type Selection } from './ActionBar/ActionBar';
+export { BeerMat } from './BeerMat/BeerMat';
+export { Button, type ButtonProps, type ButtonVariant } from './Button/Button';
+export { Chalkboard, type ChalkboardProps, type ScoreRow } from './Chalkboard/Chalkboard';
+export { BottomSheet, type BottomSheetProps, type SheetTab } from './Drawer/BottomSheet';
+export { Drawer } from './Drawer/Drawer';
+export { IconButton, type IconButtonProps } from './IconButton/IconButton';
+export { Modal, type ModalProps } from './Modal/Modal';
+export { PileStatus } from './PileStatus/PileStatus';
+export { pileStatusText, RANK_WORDS } from './PileStatus/pileStatusText';
 export { PlaceholderScreen } from './PlaceholderScreen/PlaceholderScreen';
+export { HangingSign } from './PubSign/HangingSign';
+export { PubSign } from './PubSign/PubSign';
+export { RoomCode, type RoomCodeProps } from './RoomCode/RoomCode';
+export {
+  AWAY_GRACE_SECONDS,
+  SeatPlaque,
+  type Presence,
+  type SeatPlaqueProps,
+} from './SeatPlaque/SeatPlaque';
+export { TextInput, type TextInputProps } from './TextInput/TextInput';
+export { Toast, type ToastTone } from './Toast/Toast';
+export { ToastProvider, useToast } from './Toast/ToastProvider';
+export { WinnerSign, shitheadLine, type WinnerSignProps } from './WinnerSign/WinnerSign';
+export * from './cards';
+export * from './icons';

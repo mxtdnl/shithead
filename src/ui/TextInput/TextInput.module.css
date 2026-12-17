@@ -1,0 +1,67 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  font-weight: var(--font-weight-semibold);
+}
+
+.wood .label {
+  color: var(--color-text-on-wood);
+}
+
+.paper .label {
+  color: var(--color-text-on-paper);
+}
+
+.hint {
+  font-size: var(--font-size-sm);
+}
+
+.wood .hint {
+  color: var(--color-text-on-wood-muted);
+}
+
+.paper .hint {
+  color: var(--color-text-on-paper-muted);
+}
+
+/* Parchment field with an ink line beneath. */
+.input {
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-bottom: var(--border-rule) solid var(--color-ink-line);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--material-paper);
+  color: var(--color-text-on-paper);
+  font-size: var(--font-size-md);
+}
+
+.input::placeholder {
+  color: var(--color-text-on-paper-muted);
+}
+
+.input:focus-visible {
+  border-bottom-color: var(--color-text-on-paper);
+}
+
+.input[aria-invalid='true'] {
+  border-bottom-color: var(--color-danger-on-paper);
+}
+
+.error {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.wood .error {
+  color: var(--color-danger-on-dark);
+}
+
+.paper .error {
+  color: var(--color-danger-on-paper);
+}

@@ -1,0 +1,62 @@
+/* Swings in from −6° and settles (DESIGN_STYLE.md §9, §11). */
+.winner {
+  animation: swing-in var(--dur-swing) var(--ease-settle) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winner {
+    animation-name: fade-in;
+  }
+}
+
+.board {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  width: min(100%, var(--modal-width));
+}
+
+.headline {
+  color: var(--color-text-on-wood);
+  font-size: var(--font-size-3xl);
+  text-shadow: var(--shadow-carved-text);
+}
+
+.chalk {
+  width: 100%;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--material-chalkboard);
+  box-shadow: var(--shadow-inset-wood);
+  color: var(--color-text-on-chalk-shithead);
+  font-family: var(--font-chalk);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-snug);
+  text-shadow: var(--shadow-chalk-text);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+@keyframes swing-in {
+  from {
+    opacity: 0;
+    transform: rotate(-6deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

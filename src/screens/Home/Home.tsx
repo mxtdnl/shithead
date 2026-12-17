@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router';
+import { Button, PubSign } from '../../ui';
 import styles from './Home.module.css';
 
 export function Home() {
@@ -7,29 +8,20 @@ export function Home() {
   return (
     <main className={styles.page}>
       <header className={styles.sign}>
-        <div className={styles.bracket} aria-hidden="true" />
-        <div className={styles.board}>
-          <h1 className={styles.wordmark}>Shithead</h1>
-        </div>
+        <PubSign />
       </header>
 
       <p className={styles.tagline}>The card game, played by the fire.</p>
 
       {/* Placeholder actions: Start and Join are wired up in Session 8. */}
       <nav className={styles.actions} aria-label="Main menu">
-        <button type="button" className={`${styles.button} ${styles.primary}`}>
-          Start a table
-        </button>
-        <button type="button" className={`${styles.button} ${styles.secondary}`}>
+        <Button fullWidth>Start a table</Button>
+        <Button variant="secondary" fullWidth>
           Join a table
-        </button>
-        <button
-          type="button"
-          className={`${styles.button} ${styles.secondary}`}
-          onClick={() => navigate('/practice')}
-        >
+        </Button>
+        <Button variant="secondary" fullWidth onClick={() => navigate('/practice')}>
           Practice
-        </button>
+        </Button>
       </nav>
     </main>
   );

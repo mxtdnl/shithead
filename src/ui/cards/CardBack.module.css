@@ -1,0 +1,46 @@
+.back {
+  display: block;
+  width: var(--card-w, 100%);
+  height: auto;
+  aspect-ratio: var(--card-aspect);
+}
+
+.border {
+  fill: var(--color-card-back-border);
+  stroke: var(--color-card-edge);
+  stroke-width: var(--border-hairline);
+}
+
+.field {
+  fill: var(--color-card-back);
+}
+
+.lattice {
+  stroke: var(--color-card-back-pattern);
+  opacity: 0.3;
+}
+
+.medallion {
+  fill: var(--color-card-back-medallion);
+  stroke: var(--color-card-flourish);
+}
+
+.flame {
+  color: var(--color-card-flourish);
+}
+
+.hand {
+  --card-w: var(--card-w-hand);
+}
+
+.pile {
+  --card-w: var(--card-w-pile);
+}
+
+.table {
+  --card-w: var(--card-w-table);
+}
+
+.opponent {
+  --card-w: var(--card-w-opponent);
+}
