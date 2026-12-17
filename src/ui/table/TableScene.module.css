@@ -1,0 +1,308 @@
+/* The snug: wall, fire, table and everything on it (DESIGN_STYLE.md §2, §6, §8.5). */
+.scene {
+  /* Cards in the scene are also capped by height, so the scene fits one screen. */
+  --card-w-hand: var(--scene-card-w-hand);
+  --card-w-pile: var(--scene-card-w-pile);
+  --card-w-table: var(--scene-card-w-table);
+  --card-w-opponent: var(--scene-card-w-opponent);
+  --beer-mat-size: calc(var(--scene-card-w-pile) * var(--beer-mat-ratio));
+  --card-fan-overlap: calc(var(--scene-card-w-hand) * var(--card-fan-ratio) * -1);
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: var(--fire-band-height) minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-room);
+}
+
+.phone {
+  grid-template-rows: var(--fire-band-height-phone) minmax(0, 1fr);
+}
+
+/* ── The wall and the fire ─────────────────────────── */
+
+.band {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-top: var(--space-2);
+  /* Firelight on the wall, panel seams every 180px, skirting where it meets the table. */
+  background:
+    linear-gradient(to top, var(--color-skirting) 0 var(--space-2), transparent var(--space-2)),
+    radial-gradient(
+      ellipse 45% 120% at 50% 100%,
+      color-mix(in srgb, var(--color-flame-mid) calc(14% * var(--fire-intensity)), transparent),
+      transparent 70%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(var(--wall-panel-width) - var(--border-rule)),
+      var(--color-wall-seam) calc(var(--wall-panel-width) - var(--border-rule))
+        var(--wall-panel-width)
+    ),
+    var(--texture-wood-grain), var(--color-room);
+}
+
+.hearth {
+  z-index: var(--z-table);
+}
+
+.phone .hearth {
+  width: var(--hearth-width-phone);
+  padding-inline: var(--space-2);
+}
+
+/* "12 in the fire", beside the hearth. */
+.fireCount {
+  position: absolute;
+  bottom: var(--space-3);
+  left: calc(50% + var(--hearth-width) / 2 + var(--space-4));
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-panel-wood);
+  box-shadow: var(--shadow-card);
+  color: var(--color-text-fire-count);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  text-shadow: var(--glow-fire-count);
+  white-space: nowrap;
+}
+
+.phone .fireCount {
+  left: calc(50% + var(--hearth-width-phone) / 2 + var(--space-2));
+  bottom: var(--space-2);
+  padding: 0 var(--space-2);
+  font-size: var(--font-size-xs);
+}
+
+/* ── The table ─────────────────────────────────────── */
+
+.table {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'top-left top top-right'
+    'left centre right'
+    'bottom bottom bottom';
+  gap: var(--space-3) var(--space-4);
+  min-height: 0;
+  padding: var(--space-4) var(--space-5) var(--space-4);
+  background: var(--material-table);
+  box-shadow: var(--shadow-inset-wood);
+}
+
+/* Fine grain noise over the oak (DESIGN_STYLE.md §6). */
+.table::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--texture-noise);
+  opacity: var(--opacity-noise-table);
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.phone .table {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'row'
+    'centre'
+    'bottom';
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+}
+
+/* ── Seats ─────────────────────────────────────────── */
+
+.seat {
+  display: flex;
+  min-width: 0;
+}
+
+.seat[data-slot='top'],
+.seat[data-slot='top-left'],
+.seat[data-slot='top-right'] {
+  justify-self: center;
+  align-self: start;
+}
+
+.seat[data-slot='left'] {
+  justify-self: start;
+  align-self: center;
+}
+
+.seat[data-slot='right'] {
+  justify-self: end;
+  align-self: center;
+}
+
+/* Phone: one compact row under the fire, left to right in turn order. */
+.row {
+  grid-area: row;
+  display: flex;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.row > .seat {
+  flex: 1 1 0;
+  max-width: calc(var(--rail-width) / 2);
+}
+
+/* ── Centre: stock, pile, plaque ───────────────────── */
+
+.centre {
+  grid-area: centre;
+  align-self: center;
+  justify-self: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas:
+    'stock pile .'
+    'status status status';
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  z-index: var(--z-pile);
+}
+
+.status {
+  grid-area: status;
+  justify-self: center;
+}
+
+.phone .status {
+  min-height: var(--hit-min);
+  padding-block: var(--space-1);
+  font-size: var(--font-size-md);
+}
+
+.stock {
+  grid-area: stock;
+  justify-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  width: calc(var(--card-w-pile) + var(--space-3));
+}
+
+.deck {
+  position: relative;
+  display: block;
+  line-height: 0;
+  /* Room for the layers below the top card. */
+  padding-bottom: calc(var(--stock-layers) * var(--stock-depth-step) * 2);
+}
+
+.deckLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--card-w-pile);
+  aspect-ratio: var(--card-aspect);
+  border: var(--border-hairline) solid var(--color-card-edge);
+  border-radius: calc(var(--card-w-pile) * var(--card-radius-ratio));
+  background: var(--color-card-back);
+  box-shadow: var(--shadow-card);
+  translate: 0 calc(var(--layer) * var(--stock-depth-step) * 2);
+}
+
+.deckTop {
+  position: relative;
+  display: block;
+}
+
+.stockCount {
+  color: var(--color-text-on-wood);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  text-shadow: var(--shadow-carved-text);
+  white-space: nowrap;
+}
+
+.stockEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--card-w-pile);
+  aspect-ratio: var(--card-aspect);
+  padding: var(--space-1);
+  border: var(--border-rule) dashed var(--color-text-on-wood-muted);
+  border-radius: calc(var(--card-w-pile) * var(--card-radius-ratio));
+  color: var(--color-text-on-wood);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+  text-align: center;
+  text-shadow: var(--shadow-carved-text);
+}
+
+.pile {
+  grid-area: pile;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--beer-mat-size);
+  aspect-ratio: 1;
+}
+
+.mat {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+
+.pileCards {
+  position: relative;
+  width: var(--card-w-pile);
+  aspect-ratio: var(--card-aspect);
+}
+
+/* Each card thrown at its own seeded angle and offset. */
+.pileCards > .pileCard {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(
+      calc(var(--scatter-x) * var(--pile-scatter-offset)),
+      calc(var(--scatter-y) * var(--pile-scatter-offset))
+    )
+    rotate(calc(var(--scatter-r) * var(--pile-scatter-rotate)));
+}
+
+/* A 3 does not count: see-through, with a dashed outline. */
+.pileCards > .three {
+  opacity: var(--opacity-pile-three);
+  outline: var(--border-rule) dashed var(--color-pile-three-outline);
+  outline-offset: var(--border-hairline);
+}
+
+/* ── The viewer ────────────────────────────────────── */
+
+.viewer {
+  grid-area: bottom;
+  justify-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  z-index: var(--z-hand);
+}
+
+/* Cards in flight: above the table, below the chrome, never in the way of a click. */
+.motionLayer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-flight);
+  pointer-events: none;
+  perspective: calc(var(--card-w-pile) * 8);
+}

@@ -20,6 +20,8 @@ export interface SeatPlaqueProps {
   awaySecondsLeft?: number;
   /** Which way the turn pointer faces: towards the table centre. */
   pointer?: 'down' | 'up' | 'left' | 'right';
+  /** Phone layout: a narrow plaque for the opponents' row (DESIGN_STYLE.md §2.1). */
+  compact?: boolean;
   className?: string;
 }
 
@@ -69,9 +71,16 @@ export function SeatPlaque({
   upcards,
   awaySecondsLeft,
   pointer = 'down',
+  compact = false,
   className,
 }: SeatPlaqueProps) {
-  const classes = [styles.plaque, styles[presence], isTurn ? styles.turn : '', className ?? '']
+  const classes = [
+    styles.plaque,
+    styles[presence],
+    isTurn ? styles.turn : '',
+    compact ? styles.compact : '',
+    className ?? '',
+  ]
     .filter(Boolean)
     .join(' ');
 
@@ -88,19 +97,28 @@ export function SeatPlaque({
       </div>
       {isTurn && <p className={styles.round}>{`${name}'s round`}</p>}
       <div className={styles.meta}>
-        <span className={styles.presence}>
+        <span className={styles.presence} title={compact ? PRESENCE_LABEL[presence] : undefined}>
           <span className={styles.dot} aria-hidden="true" />
-          {PRESENCE_LABEL[presence]}
+          <span className={compact ? 'visually-hidden' : undefined}>
+            {PRESENCE_LABEL[presence]}
+          </span>
           {presence === 'away' && awaySecondsLeft !== undefined && (
             <AwayTimer secondsLeft={awaySecondsLeft} />
           )}
         </span>
         <span className={styles.counts}>
-          <span aria-hidden="true">{`Hand ${handCount} · Down ${downCount}`}</span>
+          {compact ? (
+            <>
+              <span aria-hidden="true">{`Hand ${handCount}`}</span>
+              <span aria-hidden="true">{`Down ${downCount}`}</span>
+            </>
+          ) : (
+            <span aria-hidden="true">{`Hand ${handCount} · Down ${downCount}`}</span>
+          )}
           <span className="visually-hidden">{`${plural(handCount, 'card')} in hand, ${downCount} face down`}</span>
         </span>
       </div>
-      <ul className={styles.upcards} aria-label="Upcards">
+      <ul className={styles.upcards} aria-label="Upcards" data-zone="up">
         {upcards.map((card) => (
           <li key={card}>
             <Card card={card} size="opponent" />

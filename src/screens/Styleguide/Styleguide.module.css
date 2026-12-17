@@ -1,3 +1,8 @@
+/* The scene stage spans the viewport; clip the scrollbar's width of overflow, where there is a scrollbar. */
+.viewport {
+  overflow-x: clip;
+}
+
 .page {
   display: flex;
   flex-direction: column;
@@ -532,4 +537,77 @@
 .signs > * {
   width: auto;
   flex: 1 1 22rem;
+}
+
+/* ── Scene ─────────────────────────────────────────── */
+
+.scenePlayground {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sceneControls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.controlGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Full-bleed and one screen tall, as the scene is in the game. */
+.stage {
+  height: 100dvh;
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+
+.viewerCards {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.tableCards {
+  display: flex;
+  gap: var(--space-3);
+}
+
+/* An upcard sits over its downcard, a little lower so the back shows. */
+.cardStack {
+  display: grid;
+  width: var(--card-w-table);
+  aspect-ratio: var(--card-aspect);
+}
+
+.downSlot,
+.upSlot {
+  grid-area: 1 / 1;
+  line-height: 0;
+}
+
+.upSlot {
+  translate: 0 var(--space-2);
+}
+
+.hand {
+  /* No overflow clipping, so cards can fly in and out; the fan tightens instead of scrolling. */
+  container-type: inline-size;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding-top: var(--space-1);
+}
+
+.handCard + .handCard {
+  margin-inline-start: min(
+    var(--card-fan-overlap),
+    calc((100cqw - var(--hand-count) * var(--card-w-hand)) / max(1, var(--hand-count) - 1))
+  );
 }

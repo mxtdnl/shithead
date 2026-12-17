@@ -19,6 +19,11 @@ export interface CardProps {
   /** Overrides the card's name, e.g. "Face-down card 2 of 3". The state is still appended. */
   label?: string;
   tabIndex?: number;
+  /**
+   * Identity for the motion layer (src/ui/motion). Defaults to the card code
+   * when the face is shown; give face-down cards one such as "down:0:1".
+   */
+  motionKey?: string;
   className?: string;
   style?: CSSProperties;
 }
@@ -52,6 +57,7 @@ export function Card({
   onKeyDown,
   label,
   tabIndex,
+  motionKey,
   className,
   style,
 }: CardProps) {
@@ -68,10 +74,18 @@ export function Card({
     .join(' ');
   const name = cardLabel(card, state, showBack, label);
   const art = showBack ? <CardBack /> : <CardFace card={card} />;
+  const key = motionKey ?? (showBack ? undefined : card);
 
   if (!interactive) {
     return (
-      <span role="img" aria-label={name} className={classes} style={style} data-state={state}>
+      <span
+        role="img"
+        aria-label={name}
+        className={classes}
+        style={style}
+        data-state={state}
+        data-motion-key={key}
+      >
         {art}
       </span>
     );
@@ -86,6 +100,7 @@ export function Card({
       aria-label={name}
       aria-disabled={unplayable || undefined}
       data-state={state}
+      data-motion-key={key}
       tabIndex={tabIndex}
       onKeyDown={onKeyDown}
       onClick={() => {

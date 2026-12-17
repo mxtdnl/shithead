@@ -77,6 +77,11 @@
   --green-600: #2f6a4d;
   --green-400: #6fa383;
 
+  /* Stone — fireplace surround (DESIGN_STYLE.md §6) */
+  --stone-400: #5e564d;
+  --stone-500: #4a433c;
+  --stone-900: #2b2622;
+
   /* Chalkboard */
   --slate-900: #1e2326;
   --slate-800: #2a3135;
@@ -159,6 +164,25 @@
   /* Seats and turn */
   --color-text-turn: var(--ember-400);               /* "{Name}'s round" on wood: 5.80:1 on oak-800 */
   --color-text-on-chalk-shithead: var(--chalk-pink); /* 8.17:1 on slate-900 */
+
+  /* Fireplace (DESIGN_STYLE.md §6, §7). The canvas reads these at mount. */
+  --color-flame-core: var(--ember-200);              /* centre of each flame particle */
+  --color-flame-mid: var(--ember-400);
+  --color-flame-edge: var(--ember-600);              /* fades to transparent */
+  --color-ember-spark: var(--ember-300);             /* rising embers */
+  --color-log: var(--oak-900);
+  --color-log-crack: var(--ember-500);               /* glowing cracks in the logs */
+  --color-firebox: var(--oak-950);                   /* the dark opening behind the flames */
+  --color-stone: var(--stone-400);                   /* fireplace surround blocks */
+  --color-stone-dark: var(--stone-500);
+  --color-mortar: var(--stone-900);
+  --color-lintel: var(--oak-800);                    /* oak beam over the fire */
+  --color-text-fire-count: var(--ember-400);         /* "12 in the fire": 5.80:1 on oak-800 */
+  --color-wall-seam: rgb(12 7 4 / 0.55);             /* panel seams on the wall */
+  --color-skirting: var(--oak-900);                  /* band where the wall meets the table */
+
+  /* Wastepile */
+  --color-pile-three-outline: var(--parchment-100);  /* dashed outline round a 3 that does not count */
 
   /* Inputs */
   --color-ink-line: var(--stout-700);                /* 2px rule under text inputs */
@@ -296,10 +320,31 @@
   --card-w-pile: clamp(64px, 10vw, 112px);
   --card-w-table: clamp(44px, 6.5vw, 84px);     /* own up/down cards */
   --card-w-opponent: clamp(28px, 4vw, 56px);
-  --card-fan-overlap: -38%;                     /* hand fan margin-inline-start */
+  --card-fan-ratio: 0.38;                       /* share of a hand card hidden under the next */
+  --card-fan-overlap: calc(var(--card-w-hand) * var(--card-fan-ratio) * -1); /* hand fan margin-inline-start */
   --card-lift-hover: -4px;
   --card-lift-selected: -12px;
-  --beer-mat-size: calc(var(--card-w-pile) * 1.9);
+  --beer-mat-ratio: 1.9;                        /* beer mat diameter in pile-card widths */
+  --beer-mat-size: calc(var(--card-w-pile) * var(--beer-mat-ratio));
+
+  /* Table scene (DESIGN_STYLE.md §2.1, §8.5). Card sizes are also capped by height so the scene fits one screen. */
+  --fire-band-height: 18dvh;
+  --fire-band-height-phone: 10dvh;
+  --hearth-width: clamp(10rem, 34vw, 30rem);
+  --hearth-width-phone: 8.5rem;
+  --wall-panel-width: 180px;
+  --stone-tile: 6rem 3.5rem;      /* one repeat of the fireplace stonework */
+  --scene-card-w-hand: min(var(--card-w-hand), 10dvh);
+  --scene-card-w-pile: min(var(--card-w-pile), 9dvh);
+  --scene-card-w-table: min(var(--card-w-table), 7dvh);
+  --scene-card-w-opponent: min(var(--card-w-opponent), 4.5dvh);
+  --pile-scatter-rotate: 6deg;    /* max rotation of a pile card either way, seeded per card */
+  --pile-scatter-offset: 4px;     /* max offset of a pile card either way */
+  --opacity-pile-three: 0.85;     /* a 3 does not count */
+  --opacity-noise-table: 0.08;    /* --texture-noise over the table */
+  --stock-depth-step: 1px;        /* offset per layer of the squared stock */
+  --glow-fire-count: 0 0 10px rgb(240 138 60 / 0.55);
+  --glow-flare: radial-gradient(ellipse 70% 90% at 50% 100%, rgb(247 178 103 / 0.7), transparent 70%);
 
   /* Touch targets */
   --hit-min: 44px;
@@ -333,6 +378,10 @@
   --dur-burn: 700ms;
   --dur-deal-stagger: 45ms;
   --dur-swing: 600ms;          /* winner sign swing-in */
+  --dur-flare-hold: 200ms;     /* fire held at full flare */
+  --dur-flare-fade: 500ms;     /* flare easing back to idle */
+  --motion-arc-lift: 48px;     /* how high a played card arcs */
+  --motion-shake: 4px;         /* failed downcard shake, ±, 3 cycles */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-settle: cubic-bezier(0.34, 1.56, 0.64, 1);   /* slight overshoot when a card lands */
@@ -343,6 +392,7 @@
   --z-pile: 10;
   --z-cards: 20;
   --z-hand: 30;
+  --z-flight: 35;        /* cards in flight (motion layer) */
   --z-chrome: 40;
   --z-drawer: 50;
   --z-modal: 60;
@@ -366,6 +416,8 @@
     --dur-burn: 200ms;
     --dur-deal-stagger: 0ms;
     --dur-swing: 120ms;
+    --dur-flare-hold: 0ms;
+    --dur-flare-fade: 200ms;
     --ease-settle: var(--ease-out);
   }
 }

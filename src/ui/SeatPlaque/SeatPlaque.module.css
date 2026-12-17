@@ -169,3 +169,48 @@
   top: 50%;
   transform: translateY(-50%) rotate(-90deg);
 }
+
+/* Phone: a narrow plaque in the opponents' row. Presence label is in the title and for screen readers. */
+.compact {
+  min-width: 0;
+  width: 100%;
+  gap: var(--space-1);
+  padding: var(--space-1);
+}
+
+.compact .nameplate {
+  padding: 0 var(--space-2);
+}
+
+.compact .name {
+  font-size: var(--font-size-md);
+}
+
+.compact .badge {
+  padding: 0 var(--space-1);
+}
+
+.compact .meta {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-start;
+  font-size: var(--font-size-xs);
+}
+
+.compact .counts {
+  display: flex;
+  flex-direction: column;
+  line-height: var(--line-height-snug);
+}
+
+.compact .round {
+  overflow: hidden;
+  font-size: var(--font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Upcards overlap so three fit a narrow plaque. */
+.compact .upcards li + li {
+  margin-inline-start: calc(var(--card-w-opponent) * -0.45);
+}

@@ -1,4 +1,4 @@
-// Design-system components, cards and icons (Session 4). Hearth and motion follow in Session 5.
+// Design-system components, cards and icons (Session 4); hearth, table scene and motion (Session 5).
 export { ActionBar, playLabel, type ActionBarProps, type Selection } from './ActionBar/ActionBar';
 export { BeerMat } from './BeerMat/BeerMat';
 export { Button, type ButtonProps, type ButtonVariant } from './Button/Button';
@@ -25,3 +25,6 @@ export { ToastProvider, useToast } from './Toast/ToastProvider';
 export { WinnerSign, shitheadLine, type WinnerSignProps } from './WinnerSign/WinnerSign';
 export * from './cards';
 export * from './icons';
+export * from './hearth';
+export * from './motion';
+export * from './table';

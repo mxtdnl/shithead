@@ -46,6 +46,7 @@ import {
   TYPE_SCALE,
   WEAK_PAIRS,
 } from './data';
+import { ScenePlayground } from './ScenePlayground';
 import styles from './Styleguide.module.css';
 
 /** Points a local custom property at a token, so CSS can use it without hard-coding a value. */
@@ -69,6 +70,7 @@ const SECTIONS = [
   ['feedback', 'Toasts'],
   ['overlays', 'Overlays'],
   ['signs', 'Boards and signs'],
+  ['scene', 'Scene'],
 ] as const;
 
 type SectionId = (typeof SECTIONS)[number][0];
@@ -800,42 +802,58 @@ function SignsSection() {
   );
 }
 
+/* ── Scene ──────────────────────────────────────── */
+
+function SceneSection() {
+  return (
+    <Section
+      id="scene"
+      note="The table scene with the fire and the motion layer, driven by made-up states rather than the engine."
+    >
+      <ScenePlayground />
+    </Section>
+  );
+}
+
 export function Styleguide() {
   return (
     <ToastProvider>
-      <main className={styles.page}>
-        <header className={styles.header}>
-          <h1>Styleguide</h1>
-          <p className={styles.lede}>Every token and component of “The Snug”, in every state.</p>
-          <Link to="/" className={styles.back}>
-            Back to the bar
-          </Link>
-          <nav aria-label="Styleguide sections">
-            <ul className={styles.nav}>
-              {SECTIONS.map(([id, title]) => (
-                <li key={id}>
-                  <a href={`#${id}`}>{title}</a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </header>
-        <ColourSection />
-        <TypeSection />
-        <SpaceSection />
-        <ElevationSection />
-        <MaterialsSection />
-        <IconsSection />
-        <CardStatesSection />
-        <CardsSection />
-        <ButtonsSection />
-        <InputsSection />
-        <SeatsSection />
-        <PileSection />
-        <FeedbackSection />
-        <OverlaysSection />
-        <SignsSection />
-      </main>
+      <div className={styles.viewport}>
+        <main className={styles.page}>
+          <header className={styles.header}>
+            <h1>Styleguide</h1>
+            <p className={styles.lede}>Every token and component of “The Snug”, in every state.</p>
+            <Link to="/" className={styles.back}>
+              Back to the bar
+            </Link>
+            <nav aria-label="Styleguide sections">
+              <ul className={styles.nav}>
+                {SECTIONS.map(([id, title]) => (
+                  <li key={id}>
+                    <a href={`#${id}`}>{title}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </header>
+          <ColourSection />
+          <TypeSection />
+          <SpaceSection />
+          <ElevationSection />
+          <MaterialsSection />
+          <IconsSection />
+          <CardStatesSection />
+          <CardsSection />
+          <ButtonsSection />
+          <InputsSection />
+          <SeatsSection />
+          <PileSection />
+          <FeedbackSection />
+          <OverlaysSection />
+          <SignsSection />
+          <SceneSection />
+        </main>
+      </div>
     </ToastProvider>
   );
 }
