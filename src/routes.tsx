@@ -1,6 +1,12 @@
 import { lazy, Suspense } from 'react';
 import type { RouteObject } from 'react-router';
-import { Home, NotFound, Practice, Room, Rules, Styleguide } from './screens';
+import { Home, Name, NotFound, Practice, Rules, Styleguide } from './screens';
+
+/* Firebase-backed screens load lazily so Home and Practice never pull in the SDK. */
+const Room = lazy(() => import('./screens/Room/Room').then((m) => ({ default: m.Room })));
+const NewTable = lazy(() =>
+  import('./screens/Room/NewTable').then((m) => ({ default: m.NewTable })),
+);
 
 /** Development, emulator (e2e) and test builds only: never in production. */
 const DEV_ROUTES =
@@ -13,7 +19,23 @@ const DevTable = DEV_ROUTES
 export const routes: RouteObject[] = [
   { path: '/', element: <Home /> },
   { path: '/practice', element: <Practice /> },
-  { path: '/room/:code', element: <Room /> },
+  { path: '/name', element: <Name /> },
+  {
+    path: '/new',
+    element: (
+      <Suspense fallback={null}>
+        <NewTable />
+      </Suspense>
+    ),
+  },
+  {
+    path: '/room/:code',
+    element: (
+      <Suspense fallback={null}>
+        <Room />
+      </Suspense>
+    ),
+  },
   { path: '/rules', element: <Rules /> },
   { path: '/styleguide', element: <Styleguide /> },
   ...(DevTable

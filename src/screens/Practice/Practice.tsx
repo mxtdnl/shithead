@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { chooseFirstSeat, createRng, shitheads, type Rng } from '../../engine';
 import { BotRunner, LocalDriver, type LocalSeat } from '../../drivers';
+import { MAX_NAME, storedName, storeName } from '../../state';
 import { Button, TextInput } from '../../ui';
 import { Table } from '../Table/Table';
 import styles from './Practice.module.css';
@@ -16,8 +17,6 @@ import styles from './Practice.module.css';
 /** The house bots, in the order they take their seats. */
 export const BOT_NAMES = ['Barney', 'Mabel', 'Reg', 'Dot'] as const;
 
-const NAME_KEY = 'shithead.name';
-const MAX_NAME = 20;
 const TEST_HOOKS = import.meta.env.DEV || import.meta.env.MODE === 'emulator';
 
 export interface PracticeParams {
@@ -52,22 +51,6 @@ export function companyLine(bots: number): string {
   const list =
     names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
   return `${list} ${names.length === 1 ? 'joins' : 'join'} you by the fire.`;
-}
-
-function storedName(): string {
-  try {
-    return localStorage.getItem(NAME_KEY) ?? '';
-  } catch {
-    return '';
-  }
-}
-
-function storeName(name: string) {
-  try {
-    localStorage.setItem(NAME_KEY, name);
-  } catch {
-    // Private browsing: the name just isn't remembered.
-  }
 }
 
 interface Game {

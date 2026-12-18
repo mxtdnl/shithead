@@ -9,3 +9,4 @@ export {
   useSelection,
   type SelectableSource,
 } from './selection';
+export { cleanName, MAX_NAME, NAME_KEY, storedName, storeName } from './name';
