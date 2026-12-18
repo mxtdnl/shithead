@@ -56,6 +56,7 @@ The decisions in `BUILD_PLAN.md` §2 are **locked**. Do not change them, or work
 | `npm run test:rules` | Security-rules tests in `tests/rules/` against the emulators |
 | `npm run test:integration` | Networking tests in `tests/integration/` against the emulators |
 | `npm run test:e2e` | Playwright (Chromium) in `e2e/`; starts the emulators and an emulator-mode `vite build && vite preview` |
+| `npm run sim` | Plays 10,000 seeded bot-only games and prints a summary (`-- --games N --seed S`) |
 | `npm run check` | lint + typecheck + unit tests |
 | `npm run format` | Prettier |
 

@@ -1,4 +1,4 @@
-// GameDriver implementations: LocalDriver (Session 6); FirebaseDriver and BotRunner (Sessions 7–9).
+// GameDriver implementations: LocalDriver (Session 6), BotRunner (Session 7); FirebaseDriver (Session 9).
 export type {
   DriverErrorCode,
   DriverListener,
@@ -8,6 +8,8 @@ export type {
   SeatKind,
   SeatMeta,
   SeatPresence,
+  SubmitOptions,
   SubmitResult,
 } from './GameDriver';
 export { LocalDriver, type LocalDriverOptions, type LocalSeat } from './LocalDriver';
+export { BotRunner, botSeatToAct, isBotControlled, type BotRunnerOptions } from './BotRunner';
