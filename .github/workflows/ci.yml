@@ -47,6 +47,9 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Bot simulation
+        run: npm run sim
+
       - name: Security-rules tests
         run: npm run test:rules
 

@@ -42,6 +42,14 @@ export type SubmitResult =
 
 export type DriverListener = (snapshot: DriverSnapshot) => void;
 
+export interface SubmitOptions {
+  /**
+   * Apply the move only if the game is still at this version; otherwise refuse
+   * it with STALE_OR_ILLEGAL. Bots pass the version they decided on.
+   */
+  expectedVersion?: number;
+}
+
 export interface GameDriver {
   /**
    * Calls `listener` with the current snapshot at once (if there is one) and
@@ -49,7 +57,7 @@ export interface GameDriver {
    */
   subscribe(listener: DriverListener): () => void;
   /** Applies a move for any seat; resolves once it is accepted or refused. */
-  submit(move: Move): Promise<SubmitResult>;
+  submit(move: Move, opts?: SubmitOptions): Promise<SubmitResult>;
   /** Stops all listeners and refuses further moves. */
   dispose(): void;
 }

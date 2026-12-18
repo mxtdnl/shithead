@@ -12,11 +12,13 @@ import {
   type Rng,
   type SeatId,
 } from '../engine';
+import { chooseRearrange } from '../bots';
 import type {
   DriverListener,
   DriverSnapshot,
   GameDriver,
   SeatMeta,
+  SubmitOptions,
   SubmitResult,
 } from './GameDriver';
 
@@ -69,6 +71,7 @@ export class LocalDriver implements GameDriver {
       firstSeat: order[first] ?? 's0',
       rng: this.rng,
       botSeats: order.filter((s) => this.seats[s]?.kind === 'bot'),
+      botRearrange: chooseRearrange,
     });
     this.current = this.snapshot();
   }
@@ -96,9 +99,15 @@ export class LocalDriver implements GameDriver {
     };
   }
 
-  async submit(move: Move): Promise<SubmitResult> {
+  async submit(move: Move, opts: SubmitOptions = {}): Promise<SubmitResult> {
     if (this.disposed) {
       return { ok: false, error: { code: 'DISPOSED', message: 'This game has ended.' } };
+    }
+    if (opts.expectedVersion !== undefined && opts.expectedVersion !== this.state.version) {
+      return {
+        ok: false,
+        error: { code: 'STALE_OR_ILLEGAL', message: 'The game moved on before that move.' },
+      };
     }
     const result = applyMove(this.state, move);
     if (!result.ok) return result;
