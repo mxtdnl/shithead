@@ -253,7 +253,7 @@ Racing-green field (`--color-card-back`) with a brass-400 diamond lattice at 30%
 | Player up/down cards | `--card-w-table` (44–84px) |
 | Opponent up/down cards | `--card-w-opponent` (28–56px) |
 
-Hand cards overlap with `margin-inline-start: var(--card-fan-overlap)` (a `--card-fan-ratio` of 0.38 of the card width) and a gentle arc (±2° per card from centre, max ±12°).
+Hand cards overlap with `margin-inline-start: var(--card-fan-overlap)` (a `--card-fan-ratio` of 0.38 of the card width) and a gentle arc (±2° per card from centre, max ±12°). When the hand outgrows its row the fan tightens, but never below `--card-fan-min-visible` (0.4) of each card showing; on phones the hand then scrolls sideways.
 
 ### 8.4 States
 

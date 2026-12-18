@@ -1,0 +1,210 @@
+/* The table screen (DESIGN_STYLE.md §2.1): scene, viewer's cards, rail. */
+.screen {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--color-room);
+}
+
+.desktop {
+  grid-template-columns: minmax(0, 1fr) var(--rail-width);
+}
+
+.main {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  height: 100dvh;
+}
+
+/* ── The viewer's cards ────────────────────────────── */
+
+.playArea,
+.rearrange {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+/* "Your round" / "Sam's round": turn shown in words as well as glow. */
+.roundLine {
+  order: 0;
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-panel-wood);
+  box-shadow: var(--shadow-card);
+  color: var(--color-text-on-wood);
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  font-variation-settings: var(--fraunces-soft);
+}
+
+/* Tablet and desktop: beside the table cards, so the viewer's area stays short. */
+.playArea {
+  position: relative;
+}
+
+.tablet .playArea > .roundLine,
+.desktop .playArea > .roundLine {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+}
+
+.myRound {
+  box-shadow: var(--glow-turn), var(--shadow-card);
+}
+
+/* Table cards sit above the hand, though they come after it in focus order. */
+.tableCards {
+  order: 1;
+  display: flex;
+  gap: var(--space-3);
+  /* Room for the upcard offset and a selected card's lift. */
+  padding-block: var(--space-3) var(--space-2);
+}
+
+.stack {
+  display: grid;
+  width: var(--card-w-table);
+  aspect-ratio: var(--card-aspect);
+}
+
+.under,
+.over {
+  grid-area: 1 / 1;
+  line-height: 0;
+}
+
+.over {
+  translate: 0 var(--space-2);
+}
+
+.hand {
+  order: 2;
+  /* No overflow clipping, so cards can fly in and out; the fan tightens instead. */
+  container-type: inline-size;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: calc(var(--card-w-hand) * 7 / 5);
+  padding-top: var(--space-3);
+}
+
+.handCard + .handCard {
+  margin-inline-start: max(
+    calc(var(--card-w-hand) * var(--card-fan-min-visible) - var(--card-w-hand)),
+    min(
+      var(--card-fan-overlap),
+      calc((100cqw - var(--hand-count) * var(--card-w-hand)) / max(1, var(--hand-count) - 1))
+    )
+  );
+}
+
+/* Phone: a long hand scrolls sideways rather than squeezing below a usable sliver. */
+.phone .longHand {
+  overflow-x: auto;
+  justify-content: safe center;
+  padding-inline: var(--space-2);
+  scrollbar-width: thin;
+}
+
+.actionBar {
+  order: 3;
+  width: min(100%, var(--modal-width));
+}
+
+.phone .actionBar {
+  width: 100%;
+}
+
+/* ── Winner ────────────────────────────────────────── */
+
+.winner {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-chrome);
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  pointer-events: none;
+}
+
+.winner > * {
+  pointer-events: auto;
+}
+
+/* ── Rail, drawer tab and phone sheet button ───────── */
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
+  padding: var(--space-4);
+  overflow-y: auto;
+  background: var(--texture-wood-grain), var(--color-panel-wood);
+  box-shadow: var(--shadow-inset-wood);
+  color: var(--color-text-on-wood);
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.chatHeading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-variation-settings: var(--fraunces-soft);
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-on-wood);
+  font-size: var(--font-size-sm);
+}
+
+/* Brass tab on the right edge (tablet). */
+.railTab {
+  position: absolute;
+  /* In the fire band, clear of the seats. */
+  top: calc(var(--fire-band-height) / 2);
+  right: 0;
+  z-index: var(--z-chrome);
+  display: grid;
+  place-items: center;
+  width: var(--hit-min);
+  height: calc(var(--hit-min) * 2);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  background: var(--material-brass);
+  box-shadow: var(--shadow-panel);
+  color: var(--color-text-on-brass);
+  cursor: pointer;
+  translate: 0 -50%;
+}
+
+.railTab:hover {
+  background: var(--material-brass-hover);
+}
+
+.railTab:focus-visible {
+  box-shadow: var(--focus-ring), var(--shadow-panel);
+}
+
+.sheetButton {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: var(--z-chrome);
+}

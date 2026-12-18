@@ -12,6 +12,11 @@ export { pileStatusText, RANK_WORDS } from './PileStatus/pileStatusText';
 export { PlaceholderScreen } from './PlaceholderScreen/PlaceholderScreen';
 export { HangingSign } from './PubSign/HangingSign';
 export { PubSign } from './PubSign/PubSign';
+export {
+  RearrangeTray,
+  type ReadyEntry,
+  type RearrangeTrayProps,
+} from './RearrangeTray/RearrangeTray';
 export { RoomCode, type RoomCodeProps } from './RoomCode/RoomCode';
 export {
   AWAY_GRACE_SECONDS,
