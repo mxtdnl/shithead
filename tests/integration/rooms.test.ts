@@ -1,6 +1,7 @@
 import { goOffline, onValue, ref } from 'firebase/database';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { addBot, createRoom, joinRoom, leaveRoom, removeBot, startGame } from '../../src/net/rooms';
+import { addBot, createRoom, joinRoom, leaveRoom, removeBot } from '../../src/net/rooms';
+import { startGame } from '../../src/net/game';
 import { serverNow, trackPresence } from '../../src/net/presence';
 import {
   BOT_NAMES,

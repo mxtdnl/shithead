@@ -14,12 +14,30 @@ export {
   roomPath,
   seatOf,
   setHost,
-  startGame,
   type JoinRefusal,
   type JoinResult,
   type NetContext,
 } from './rooms';
 export * from './types';
+export * from './results';
+export {
+  parseGame,
+  recordResults,
+  setController,
+  startGame,
+  STALE_MESSAGE,
+  submitMove,
+  watchReclaim,
+  watchRoom,
+  type DbRoomGame,
+  type MoveResult,
+  type RecordInput,
+  type RoomHandlers,
+  type StartGameOptions,
+  type StartResult,
+  type SubmitMoveOptions,
+} from './game';
+export { startReferee, type RefereeOptions } from './referee';
 
 import { ensurePlayer } from './auth';
 import { getFirebase } from './firebase';

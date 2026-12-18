@@ -1,5 +1,5 @@
 // The seam between a game and the screens that show it (BUILD_PLAN.md §3.1, §3.6).
-// LocalDriver runs the engine in memory; FirebaseDriver (Session 9) syncs it.
+// LocalDriver runs the engine in memory; FirebaseDriver syncs it over the Realtime Database.
 
 import type { GameState, Move, RuleErrorCode, SeatId } from '../engine';
 
@@ -19,6 +19,8 @@ export interface SeatMeta {
   controller: SeatController;
   /** While offline: seconds until the landlord takes over. */
   awaySecondsLeft?: number;
+  /** The whole wait before a takeover, in seconds (for the countdown ring). */
+  awayGraceSeconds?: number;
 }
 
 /** Everything a screen needs to draw the table, from one viewer's chair. */
