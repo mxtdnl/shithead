@@ -1,0 +1,15 @@
+.badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--badge-size);
+  height: var(--badge-size);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-badge);
+  box-shadow: var(--shadow-card);
+  color: var(--color-text-on-badge);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-height-tight);
+}

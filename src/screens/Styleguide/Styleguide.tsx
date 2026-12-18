@@ -1,4 +1,4 @@
-import { Bot, Settings, Volume2, X } from 'lucide-react';
+import { Bot, MessageSquare, Settings, Volume2, X } from 'lucide-react';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { SUITS, fullDeck, pileRequirement, type Card as CardCode } from '../../engine';
@@ -10,6 +10,7 @@ import {
   Card,
   CardBack,
   Chalkboard,
+  ChatPanel,
   CrownIcon,
   Drawer,
   HearthFlameIcon,
@@ -24,12 +25,14 @@ import {
   RoomCode,
   RoseIcon,
   SeatPlaque,
+  SoundToggle,
   SuitIcon,
   SUIT_NAMES,
   TankardIcon,
   TextInput,
   Toast,
   ToastProvider,
+  UnreadBadge,
   useToast,
   WinnerSign,
   type CardSize,
@@ -70,6 +73,7 @@ const SECTIONS = [
   ['feedback', 'Toasts'],
   ['overlays', 'Overlays'],
   ['signs', 'Boards and signs'],
+  ['chat', 'Chat and sound'],
   ['scene', 'Scene'],
 ] as const;
 
@@ -696,7 +700,11 @@ function OverlaysSection() {
   const [sheet, setSheet] = useState(false);
   const tabs = [
     { id: 'scores', label: 'Scores', content: <Chalkboard roomCode="BREW" scores={SCORES} /> },
-    { id: 'chat', label: 'Chat', content: <p>Chat arrives in Session 10.</p> },
+    {
+      id: 'chat',
+      label: 'Chat',
+      content: <ChatPanel messages={CHAT} myUid="me" onSend={() => {}} variant="sheet" />,
+    },
   ];
   const modalBody = <p>Your seat is kept for a minute, then the landlord plays for you.</p>;
   const modalActions = (close: () => void) => (
@@ -802,6 +810,58 @@ function SignsSection() {
   );
 }
 
+/* ── Chat and sound ─────────────────────────────── */
+
+const CHAT = [
+  { id: 'a', uid: 'sam', name: 'Sam', text: 'Evening all', ts: 1 },
+  { id: 'b', uid: 'jo', name: 'Jo', text: 'Your round', ts: 2 },
+  { id: 'c', uid: 'me', name: 'Alex', text: 'Cheers!', ts: 3 },
+  {
+    id: 'd',
+    uid: 'sam',
+    name: 'Sam',
+    text: 'Four of a kind and straight into the fire — that’s how it’s done',
+    ts: 4,
+  },
+  { id: 'e', uid: 'me', name: 'Alex', text: 'Don’t be the shithead', ts: 5 },
+];
+
+function ChatSection() {
+  return (
+    <Section
+      id="chat"
+      note="Chat on the oak rail: others' notes on parchment-100, yours right-aligned on parchment-200. The sound popover is shown open."
+    >
+      <div className={styles.row}>
+        <Demo label="ChatPanel">
+          <div className={styles.rail}>
+            <ChatPanel messages={CHAT} myUid="me" onSend={() => {}} />
+          </div>
+        </Demo>
+        <Demo label="ChatPanel — empty">
+          <div className={styles.rail}>
+            <ChatPanel messages={[]} myUid="me" onSend={() => {}} />
+          </div>
+        </Demo>
+        <div className={styles.stack}>
+          <Demo label="Unread badge">
+            <span className={styles.badged}>
+              <IconButton
+                label="Scores and chat, 3 unread"
+                icon={<MessageSquare aria-hidden="true" strokeWidth={1.75} />}
+              />
+              <UnreadBadge count={3} className={styles.badge} />
+            </span>
+          </Demo>
+          <Demo label="SoundToggle, open">
+            <SoundToggle inline />
+          </Demo>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
 /* ── Scene ──────────────────────────────────────── */
 
 function SceneSection() {
@@ -851,6 +911,7 @@ export function Styleguide() {
           <FeedbackSection />
           <OverlaysSection />
           <SignsSection />
+          <ChatSection />
           <SceneSection />
         </main>
       </div>

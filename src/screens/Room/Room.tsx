@@ -20,6 +20,7 @@ import { storedName } from '../../state';
 import { Button, PlaceholderScreen, ToastProvider, useToast, type ScoreRow } from '../../ui';
 import { Table } from '../Table/Table';
 import { Lobby } from './Lobby';
+import { useChat } from './useChat';
 import { useRoom } from './useRoom';
 
 const REFUSALS: Record<JoinRefusal, { title: string; body: string }> = {
@@ -128,6 +129,7 @@ function Seated({
   const [busy, setBusy] = useState(false);
   const { ctx, meta, seats, presence, game, results } = room;
   const driver = useLiveDriver(ctx, code, params);
+  const chat = useChat(ctx, code);
 
   const scores: ScoreRow[] = useMemo(
     () =>
@@ -174,6 +176,7 @@ function Seated({
         driver={driver}
         roomCode={code}
         scores={scores}
+        chat={chat}
         onRematch={meta.hostUid === ctx.uid ? deal : undefined}
         onLeave={leave}
         confirmLeave

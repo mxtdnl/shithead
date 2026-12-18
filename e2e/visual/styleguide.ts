@@ -17,6 +17,7 @@ export const SECTIONS = [
   'feedback',
   'overlays',
   'signs',
+  'chat',
   'scene',
 ] as const;
 

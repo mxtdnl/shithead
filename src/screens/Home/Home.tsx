@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { normaliseCode } from '../../net/types';
 import { storedName } from '../../state';
-import { Button, PubSign, TextInput } from '../../ui';
+import { Button, PubSign, SoundToggle, TextInput } from '../../ui';
 import styles from './Home.module.css';
 
 /** Where to go next, via the Name screen if no name is stored yet. */
@@ -29,6 +29,7 @@ export function Home() {
 
   return (
     <main className={styles.page}>
+      <SoundToggle className={styles.sound} />
       <header className={styles.sign}>
         <PubSign />
       </header>

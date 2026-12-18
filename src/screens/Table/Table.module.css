@@ -160,6 +160,23 @@
   gap: var(--space-2);
 }
 
+/* Desktop: chat takes the rail's remaining height, so the message box stays in view. */
+.rail .chat {
+  flex: 1;
+  min-height: 0;
+}
+
+.chatBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.chatBody[hidden] {
+  display: none;
+}
+
 .chatHeading {
   margin: 0;
   font-family: var(--font-display);
@@ -204,15 +221,63 @@
 
 .sheetButton {
   position: absolute;
+  display: inline-grid;
   top: var(--space-2);
   right: var(--space-2);
   z-index: var(--z-chrome);
 }
 
-/* Live tables: Leave, top left in the fire band, clear of the seats. */
-.leaveButton {
+/* Leave (live tables) and sound, top left in the fire band, clear of the seats. */
+.corner {
   position: absolute;
   top: var(--space-2);
   left: var(--space-2);
   z-index: var(--z-chrome);
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* Unread count on the drawer tab and the phone sheet button. */
+.badge {
+  position: absolute;
+  top: calc(var(--space-1) * -1);
+  right: calc(var(--space-1) * -1);
+}
+
+.railTab .badge {
+  top: var(--space-1);
+  right: auto;
+  left: calc(var(--space-2) * -1);
+}
+
+.chatToggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--hit-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.chatToggle:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.chevron {
+  width: var(--icon-size-ui);
+  height: var(--icon-size-ui);
+  margin-inline-start: auto;
+  transition: rotate var(--dur-fast) var(--ease-out);
+}
+
+.chatToggle[aria-expanded='false'] .chevron {
+  rotate: -90deg;
 }

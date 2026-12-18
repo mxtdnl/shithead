@@ -10,7 +10,8 @@ import {
   type SubmitResult,
 } from '../../drivers';
 import { legalMoves, type Move, type SeatId } from '../../engine';
-import { Table } from './Table';
+import { audio } from '../sound';
+import { Table, type TableChat } from './Table';
 
 const seats = [{ name: 'Sam' }, { name: 'Alex' }];
 
@@ -148,5 +149,54 @@ describe('Table at a live table', () => {
     render(<Table driver={driver} onLeave={() => {}} />);
     await userEvent.click(screen.getByRole('button', { name: 'Ready' }));
     expect(await screen.findByText('Too slow — the table moved on.')).toBeInTheDocument();
+  });
+
+  it('plays the game’s sounds as the state moves on', async () => {
+    const play = vi.spyOn(audio, 'play');
+    try {
+      const driver = new LocalDriver({ seats, seed: 11, firstSeat: 0 });
+      render(<Table driver={driver} onLeave={() => {}} />);
+      await act(() => driver.submit({ type: 'ready', seat: 's0' }));
+      await act(() => driver.submit({ type: 'ready', seat: 's1' }));
+      // The game opens on your turn.
+      expect(play.mock.calls.map((c) => c[0])).toEqual(['chime']);
+      const move = legalMoves(driver.value.state, 's0').find((m) => m.type === 'play');
+      if (!move) throw new Error('No play');
+      await act(() => driver.submit(move));
+      expect(play.mock.calls.map((c) => c[0])).toContain('snap');
+    } finally {
+      play.mockRestore();
+    }
+  });
+
+  it('shows live chat in the rail, with an unread count while it is folded away', async () => {
+    const chat: TableChat = {
+      messages: [{ id: 'a', uid: 'u2', name: 'Alex', text: 'Evening', ts: 1 }],
+      myUid: 'me',
+      send: vi.fn(() => Promise.resolve()),
+    };
+    const driver = new LocalDriver({ seats, seed: 11 });
+    const { rerender } = render(<Table driver={driver} onLeave={() => {}} chat={chat} />);
+    expect(screen.getByRole('log', { name: 'Chat messages' })).toHaveTextContent('Evening');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Chat' }));
+    expect(screen.getByRole('button', { name: 'Chat' })).toHaveAttribute('aria-expanded', 'false');
+    const more = {
+      ...chat,
+      messages: [
+        ...(chat.messages ?? []),
+        { id: 'b', uid: 'u2', name: 'Alex', text: 'Ouch', ts: 2 },
+      ],
+    };
+    rerender(<Table driver={driver} onLeave={() => {}} chat={more} />);
+    expect(screen.getByRole('button', { name: 'Chat, 1 unread' })).toBeInTheDocument();
+    expect(screen.getByTestId('unread-badge')).toHaveTextContent('1');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Chat, 1 unread' }));
+    expect(screen.getByRole('button', { name: 'Chat' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.queryByTestId('unread-badge')).toBeNull();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cheers!' }));
+    expect(chat.send).toHaveBeenCalledWith('Cheers!');
   });
 });

@@ -38,6 +38,8 @@ export {
   type SubmitMoveOptions,
 } from './game';
 export { startReferee, type RefereeOptions } from './referee';
+export { sendChat, watchChat } from './chat';
+export * from './chatText';
 
 import { ensurePlayer } from './auth';
 import { getFirebase } from './firebase';
