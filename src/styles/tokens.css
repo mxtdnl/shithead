@@ -322,6 +322,7 @@
   --card-w-opponent: clamp(28px, 4vw, 56px);
   --card-fan-ratio: 0.38;                       /* share of a hand card hidden under the next */
   --card-fan-overlap: calc(var(--card-w-hand) * var(--card-fan-ratio) * -1); /* hand fan margin-inline-start */
+  --card-fan-min-visible: 0.4;                  /* least share of a hand card left showing in a long fan */
   --card-lift-hover: -4px;
   --card-lift-selected: -12px;
   --beer-mat-ratio: 1.9;                        /* beer mat diameter in pile-card widths */

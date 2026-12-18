@@ -1,0 +1,119 @@
+/* Recessed oak tray for setting out the table cards (DESIGN_STYLE.md §9). */
+.tray {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--texture-wood-grain), var(--color-panel-wood);
+  box-shadow: var(--shadow-inset-wood);
+  color: var(--color-text-on-wood);
+}
+
+.compact {
+  padding: var(--space-2) var(--space-3);
+}
+
+.compact .groups {
+  flex-wrap: nowrap;
+  gap: var(--space-4);
+}
+
+.compact .footer {
+  margin-top: 0;
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.groups {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3) var(--space-6);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.label {
+  margin: 0;
+  color: var(--color-text-on-wood-muted);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+}
+
+.cards {
+  display: flex;
+  gap: var(--space-2);
+  /* Room for a selected card's lift. */
+  padding-top: var(--space-3);
+}
+
+.slot {
+  display: inline-block;
+  line-height: 0;
+}
+
+/* An upcard sits over its downcard, a little lower so the back shows. */
+.stack {
+  display: grid;
+  width: var(--card-w-table);
+  aspect-ratio: var(--card-aspect);
+}
+
+.under,
+.over {
+  grid-area: 1 / 1;
+  line-height: 0;
+}
+
+.over {
+  translate: 0 var(--space-2);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.readyList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.readyList > li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.isReady {
+  color: var(--color-text-on-wood);
+  font-weight: var(--font-weight-semibold);
+}
+
+.notReady {
+  color: var(--color-text-on-wood-muted);
+}

@@ -1,0 +1,53 @@
+/* The dev table's control panel: tucked into the top-left corner. */
+.panel {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: var(--z-drawer);
+  max-width: calc(100vw - var(--space-6));
+  border-radius: var(--radius-md);
+  background: var(--texture-wood-grain), var(--color-panel-wood);
+  box-shadow: var(--shadow-panel);
+  color: var(--color-text-on-wood);
+  font-size: var(--font-size-sm);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--hit-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-weight: var(--font-weight-semibold);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+.meta {
+  margin: 0;
+  color: var(--color-text-on-wood-muted);
+}
+
+.seats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--hit-min);
+}
+
+.check > input {
+  width: var(--space-5);
+  height: var(--space-5);
+}

@@ -63,6 +63,19 @@ describe('ToastProvider', () => {
     expect(screen.queryByText('Toast 1')).not.toBeInTheDocument();
   });
 
+  it('can drop the oldest instead of queueing', () => {
+    render(
+      <ToastProvider overflow="dropOldest">
+        <Grab />
+      </ToastProvider>,
+    );
+    act(() => {
+      for (let i = 1; i <= MAX_VISIBLE_TOASTS + 1; i++) api.show(`Toast ${i}`);
+    });
+    expect(screen.getByText(`Toast ${MAX_VISIBLE_TOASTS + 1}`)).toBeInTheDocument();
+    expect(screen.queryByText('Toast 1')).not.toBeInTheDocument();
+  });
+
   it('throws outside the provider', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(() => render(<Grab />)).toThrow(/ToastProvider/);

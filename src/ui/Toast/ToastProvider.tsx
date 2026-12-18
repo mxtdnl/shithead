@@ -28,15 +28,31 @@ interface ToastApi {
 
 const ToastContext = createContext<ToastApi | null>(null);
 
+export interface ToastProviderProps {
+  children: ReactNode;
+  /**
+   * Beyond the visible limit: 'queue' (default) makes new toasts wait their
+   * turn; 'dropOldest' drops the oldest so the newest news shows at once
+   * (the table, where a stale toast is worse than none).
+   */
+  overflow?: 'queue' | 'dropOldest';
+}
+
 /** Shows queued toasts in a polite live region. */
-export function ToastProvider({ children }: { children: ReactNode }) {
+export function ToastProvider({ children, overflow = 'queue' }: ToastProviderProps) {
   const [toasts, setToasts] = useState<QueuedToast[]>([]);
   const nextId = useRef(1);
 
-  const show = useCallback((message: string, tone: ToastTone = 'info') => {
-    const id = nextId.current++;
-    setToasts((list) => [...list, { id, message, tone }]);
-  }, []);
+  const show = useCallback(
+    (message: string, tone: ToastTone = 'info') => {
+      const id = nextId.current++;
+      setToasts((list) => {
+        const next = [...list, { id, message, tone }];
+        return overflow === 'dropOldest' ? next.slice(-MAX_VISIBLE_TOASTS) : next;
+      });
+    },
+    [overflow],
+  );
 
   const dismiss = useCallback((id: number) => {
     setToasts((list) => list.filter((toast) => toast.id !== id));
