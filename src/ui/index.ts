@@ -2,6 +2,9 @@
 export { ActionBar, playLabel, type ActionBarProps, type Selection } from './ActionBar/ActionBar';
 export { BeerMat } from './BeerMat/BeerMat';
 export { Button, type ButtonProps, type ButtonVariant } from './Button/Button';
+export { ChatPanel, SEND_FAILED, type ChatPanelProps } from './ChatPanel/ChatPanel';
+export { UnreadBadge, withUnread } from './ChatPanel/UnreadBadge';
+export { countUnread, useUnread } from './ChatPanel/unread';
 export { Chalkboard, type ChalkboardProps, type ScoreRow } from './Chalkboard/Chalkboard';
 export { BottomSheet, type BottomSheetProps, type SheetTab } from './Drawer/BottomSheet';
 export { Drawer } from './Drawer/Drawer';
@@ -25,6 +28,7 @@ export {
   type Presence,
   type SeatPlaqueProps,
 } from './SeatPlaque/SeatPlaque';
+export { SoundToggle, type SoundToggleProps } from './SoundToggle/SoundToggle';
 export { TextInput, type TextInputProps } from './TextInput/TextInput';
 export { Toast, type ToastTone } from './Toast/Toast';
 export { ToastProvider, useToast } from './Toast/ToastProvider';

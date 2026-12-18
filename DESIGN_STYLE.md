@@ -120,7 +120,7 @@ Rules:
 
 Known weak pairs — **do not use for text**: stout-900 on brass-600 (3.73), claret-500 on oak-900 (3.17), parchment-100 on oak-500 (4.35).
 
-Also verified: stout-600 on parchment-50 7.72 (power marks), claret-700 on parchment-200 7.70 (beer-mat lettering), parchment-50 on claret-500 4.95 (danger button hover, 18px semibold label).
+Also verified: stout-600 on parchment-50 7.72 (power marks), claret-700 on parchment-200 7.70 (beer-mat lettering), parchment-50 on claret-500 4.95 (danger button hover, 18px semibold label), stout-900 on parchment-200 14.22 (your chat notes), stout-600 on parchment-200 6.32, brass-400 on oak-800 6.96 (banter chips), stout-700 on parchment-100 11.26 and on parchment-200 9.94 (switches and sliders on paper, non-text).
 
 ### 3.3 Component colour tokens
 
@@ -158,6 +158,19 @@ Semantic tokens added for the Session 5 scene:
 | `--color-wall-seam` / `--color-skirting` | `rgb(12 7 4 / 0.55)` / oak-900 | Wall panel seams; band where the wall meets the table |
 | `--color-text-fire-count` | ember-400 | "12 in the fire", on an oak-800 chip (5.80:1) |
 | `--color-pile-three-outline` | parchment-100 | Dashed outline round a 3 on the pile |
+
+Semantic tokens added for Session 10 (chat and sound):
+
+| Token | Value | Use |
+|---|---|---|
+| `--color-chat-note` / `--color-chat-note-own` | parchment-100 / parchment-200 | Others' chat notes; your own, right-aligned |
+| `--color-chat-meta` | stout-600 | Sender's name on a note (7.16:1) |
+| `--color-chip-outline` | brass-400 | Banter chip outline; the label is `--color-text-on-wood-accent` |
+| `--color-badge` / `--color-text-on-badge` | ember-400 / stout-900 | Unread count bubble (7.44:1) |
+| `--color-control-on-paper` | stout-700 | `accent-color` of switches and sliders in the sound popover |
+| `--chat-log-height` / `-sheet` / `--chat-log-min-height` | 18rem / 38dvh / 8rem | Chat log in the tablet drawer, the phone sheet, and the floor of the desktop rail's filling log |
+| `--popover-width`, `--control-size`, `--badge-size` | 18rem, 1.25rem, 1.25rem | Sound popover, its switch boxes (inside 44px rows), the unread bubble |
+| `--z-popover` | 45 | Sound popover, above the chrome and below drawers |
 
 ---
 
@@ -300,11 +313,11 @@ All components consume semantic tokens and expose no colour props.
 | `ActionBar` | Oak shelf | **Play** (primary; disabled until a legal selection) and **Pick up** (secondary; disabled when the pile is empty). Shows the selection summary: "Play 2 × 9". |
 | `RearrangeTray` | Recessed oak (`--shadow-inset-wood`) | Hand and upcards side by side; tap a hand card then an upcard to swap; drag on pointer devices. **Ready** button; list of who is ready. |
 | `Chalkboard` | Chalkboard | Room code, then scores table in Caveat: wins, "shithead" count (chalk-pink), games. |
-| `ChatPanel` | Parchment notes on oak | Messages as small paper notes; own messages right-aligned on parchment-200. Banter chips (brass outline) above the input. 200-character limit with counter. |
+| `ChatPanel` | Parchment notes on oak | Messages as small paper notes; own messages right-aligned on parchment-200. Banter chips (brass outline) above the input. 200-character limit with counter. Plain text only. Follows new messages unless you have scrolled up (then a "New messages" button). Desktop: collapsible in the rail, filling its height; tablet: in the drawer; phone: the sheet's Chat tab. An ember unread badge sits on the folded heading, the drawer tab, the sheet button and the Chat tab. |
 | `Toast` | Parchment slip | Top-centre on desktop, below fireplace on phones; 4s; never the sole carrier of game-critical info. |
 | `Modal` | Parchment card in oak frame | Focus-trapped; Escape closes when dismissible; `--shadow-modal`, `--radius-lg`. |
 | `WinnerSign` | Hanging pub sign | Swings in (rotate −6° → 0 with `--ease-settle`): "{Name} wins!" Under it, on chalk: "Shithead: {Name} ({n} cards)". Buttons: **Rematch** (host), **Leave**. |
-| `SoundToggle` | Brass icon button | Opens popover: master, effects, ambience (each switch + slider). |
+| `SoundToggle` | Brass icon button | Opens popover: master ("Sound", the mute), effects, ambience ("Fire and room"), each a switch + slider. Shows a crossed speaker when muted. Escape or a click outside closes it. Top left on the table (beside Leave), top right on Home. |
 | `Drawer` / `BottomSheet` | Oak panel | Tablet drawer from the right; phone bottom sheet with tabs (Scores, Chat). Drag handle and close button. |
 
 ---
@@ -354,7 +367,9 @@ All sounds are synthesised with the Web Audio API (`src/audio/`). Nothing plays 
 | Fire ambience | Toggle | Brown noise → lowpass 400Hz at low gain, plus random crackles (short bandpassed bursts every 80–600ms) |
 | Room tone | Toggle (with ambience) | Pink noise → bandpass 200–800Hz, slow 0.07Hz gain LFO — a distant murmur |
 
-Defaults: master 80%, effects on (70%), ambience **off**. Settings persist in `localStorage`. All sound respects the mute toggle immediately.
+Defaults: master 80%, effects on (70%), ambience **off** (50% when switched on). Settings persist in `localStorage` (`shithead.sound`). All sound respects the mute toggle immediately.
+
+**Implementation** (`src/audio/`): `AudioEngine` owns the one `AudioContext`, created (or resumed) by `installGestureUnlock` on the first trusted `pointerdown`, `pointerup`, `keydown` or `touchend`; before that, `play()` does nothing. Its graph is effects and ambience gains into a master gain; `setLevels()` sets all three at once with `setValueAtTime`, so the mute is immediate. The master switch is the mute; switching it off also stops the ambience loop. `soundsFor(prev, next, viewer)` in `mapper.ts` turns each `state.last` change into sound names (play → snap, from a downcard → flip; burn; cards drawn → slide; pickup → riffle; failed downcard → flip + riffle; your own swap → slide; your turn arriving → chime; game over → win), 120ms apart. The Table screen plays them for local and live games alike. `src/screens/sound.ts` connects the settings store to the engine; `src/audio` imports only engine types. Sound is not affected by `prefers-reduced-motion`.
 
 ---
 

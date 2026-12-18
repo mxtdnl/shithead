@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 import styles from './IconButton.module.css';
 
 export interface IconButtonProps extends Omit<
@@ -11,6 +11,7 @@ export interface IconButtonProps extends Omit<
   icon: ReactNode;
   /** Forces the hover look. For the styleguide only. */
   appearance?: 'hover';
+  ref?: Ref<HTMLButtonElement>;
 }
 
 /** A 44px brass disc holding one icon. */

@@ -565,4 +565,34 @@ describe('chat', () => {
     await assertFails(set(ref(as('bob'), room('chat/c')), msg('bob', '')));
     await assertFails(set(ref(as('bob'), room('chat/d')), { ...msg('bob', 'Hi'), colour: 'red' }));
   });
+
+  it('needs every field, with the right types', async () => {
+    await seed(lobby());
+    const { uid, name, text, ts } = msg('bob', 'Hi');
+    await assertFails(set(ref(as('bob'), room('chat/e')), { uid, name, ts }));
+    await assertFails(set(ref(as('bob'), room('chat/f')), { uid, text, ts }));
+    await assertFails(set(ref(as('bob'), room('chat/g')), { uid, name, text }));
+    await assertFails(set(ref(as('bob'), room('chat/h')), { uid, name, text: 42, ts }));
+    await assertFails(set(ref(as('bob'), room('chat/i')), { uid, name: '', text, ts }));
+    await assertFails(set(ref(as('bob'), room('chat/j')), { uid, name: 'x'.repeat(21), text, ts }));
+  });
+
+  it('cannot be written or cleared as a whole', async () => {
+    await seed({ ...lobby(), chat: { m1: { uid: 'alice', name: 'Alice', text: 'Hi', ts: T } } });
+    await assertFails(set(ref(as('alice'), room('chat')), { m2: msg('alice', 'Hi') }));
+    await assertFails(remove(ref(as('alice'), room('chat'))));
+    await assertFails(update(ref(as('bob'), room('chat/m1')), { text: 'Edited' }));
+  });
+
+  it('is closed to signed-out visitors', async () => {
+    await seed(lobby());
+    await assertFails(get(ref(anon(), room('chat'))));
+    await assertFails(set(ref(anon(), room('chat/k')), msg('bob', 'Hi')));
+  });
+
+  it('stays readable and writable to members through a game', async () => {
+    await seed({ ...lobby('playing'), game: game(3, 'alice') });
+    await assertSucceeds(set(ref(as('alice'), room('chat/l')), msg('alice', 'Your round')));
+    await assertSucceeds(get(ref(as('bob'), room('chat'))));
+  });
 });

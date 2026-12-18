@@ -1,4 +1,4 @@
-import { DoorOpen, MessageSquare, PanelRightOpen } from 'lucide-react';
+import { ChevronDown, DoorOpen, MessageSquare, PanelRightOpen } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   cardCounts,
@@ -9,22 +9,34 @@ import {
   type Move,
   type SeatId,
 } from '../../engine';
+import { playTransition } from '../../audio';
 import type { GameDriver, SeatMeta } from '../../drivers';
-import { connectDriver, useGameView, useSelection, type GameView } from '../../state';
+import {
+  connectDriver,
+  useGameView,
+  useSelection,
+  type ChatMessage,
+  type GameView,
+} from '../../state';
 import {
   BottomSheet,
   Button,
   Chalkboard,
+  ChatPanel,
   Drawer,
   IconButton,
   Modal,
   pileStatusText,
   RearrangeTray,
+  SoundToggle,
   TableScene,
   ToastProvider,
   useBreakpoint,
+  UnreadBadge,
   useToast,
+  useUnread,
   WinnerSign,
+  withUnread,
   type MotionCue,
   type Presence,
   type SceneSeat,
@@ -40,8 +52,17 @@ import {
   seatToasts,
   toastFor,
 } from './copy';
+import { audio } from '../sound';
 import { PlayArea } from './PlayArea';
 import styles from './Table.module.css';
+
+/** A live table's chat (local games have none). */
+export interface TableChat {
+  /** Oldest first; null until the first load. */
+  messages: readonly ChatMessage[] | null;
+  myUid: string;
+  send: (text: string) => Promise<unknown>;
+}
 
 export interface TableProps {
   driver: GameDriver;
@@ -56,6 +77,7 @@ export interface TableProps {
   /** Room code for the chalkboard; local games have none. */
   roomCode?: string;
   scores?: readonly ScoreRow[];
+  chat?: TableChat;
   /** Extra controls drawn over the table (the dev table's panel). */
   children?: ReactNode;
 }
@@ -103,6 +125,7 @@ function TableView({
   confirmLeave = false,
   roomCode,
   scores = [],
+  chat,
   children,
 }: TableProps) {
   useEffect(() => connectDriver(driver), [driver]);
@@ -112,6 +135,12 @@ function TableView({
   const toast = useToast();
   const bp = useBreakpoint();
   const [railOpen, setRailOpen] = useState(false);
+  // Desktop: the rail's chat panel can be folded away.
+  const [chatExpanded, setChatExpanded] = useState(true);
+  const [sheetTab, setSheetTab] = useState('scores');
+  const chatVisible =
+    bp === 'desktop' ? chatExpanded : railOpen && (bp === 'tablet' || sheetTab === 'chat');
+  const unread = useUnread(chat?.messages ?? null, chat?.myUid ?? '', chatVisible);
   const [leaving, setLeaving] = useState(false);
   const [announcement, setAnnouncement] = useState({ text: '', n: 0 });
 
@@ -139,6 +168,9 @@ function TableView({
     const before = seen.current;
     seen.current = { state: view.state, viewer: view.viewerSeat, seats: view.seats };
     if (!before) return;
+    if (before.viewer === view.viewerSeat) {
+      playTransition(audio, before.state, view.state, view.viewerSeat);
+    }
     const names = namesOf(view);
     // Players stepping outside, the landlord stepping in, and players coming back.
     for (const line of seatToasts(before.seats, view.seats, view.state.order)) {
@@ -253,7 +285,12 @@ function TableView({
   ) : (
     <p className={styles.note}>Scores are kept at live tables.</p>
   );
-  const chat = <p className={styles.note}>Chat opens at live tables.</p>;
+  const chatPanel = (variant: 'rail' | 'fill' | 'sheet') =>
+    chat ? (
+      <ChatPanel messages={chat.messages} myUid={chat.myUid} onSend={chat.send} variant={variant} />
+    ) : (
+      <p className={styles.note}>Chat opens at live tables.</p>
+    );
 
   return (
     <div className={[styles.screen, styles[bp]].join(' ')} data-phase={state.phase}>
@@ -285,47 +322,70 @@ function TableView({
             />
           </div>
         )}
-        {confirmLeave && !finished && (
-          <IconButton
-            className={styles.leaveButton}
-            label="Leave the table"
-            icon={<DoorOpen aria-hidden="true" strokeWidth={1.75} />}
-            onClick={() => setLeaving(true)}
-          />
-        )}
+        <div className={styles.corner}>
+          {confirmLeave && !finished && (
+            <IconButton
+              label="Leave the table"
+              icon={<DoorOpen aria-hidden="true" strokeWidth={1.75} />}
+              onClick={() => setLeaving(true)}
+            />
+          )}
+          <SoundToggle align="start" />
+        </div>
         {bp === 'tablet' && (
           <button
             type="button"
             className={styles.railTab}
             onClick={() => setRailOpen(true)}
-            aria-label="Scores and chat"
+            aria-label={withUnread('Scores and chat', unread)}
           >
             <PanelRightOpen aria-hidden="true" strokeWidth={1.75} />
+            <UnreadBadge count={unread} className={styles.badge} />
           </button>
         )}
         {bp === 'phone' && (
-          <IconButton
-            className={styles.sheetButton}
-            label="Scores and chat"
-            icon={<MessageSquare aria-hidden="true" strokeWidth={1.75} />}
-            onClick={() => setRailOpen(true)}
-          />
+          <div className={styles.sheetButton}>
+            <IconButton
+              label={withUnread('Scores and chat', unread)}
+              icon={<MessageSquare aria-hidden="true" strokeWidth={1.75} />}
+              onClick={() => setRailOpen(true)}
+            />
+            <UnreadBadge count={unread} className={styles.badge} />
+          </div>
         )}
       </main>
 
       {bp === 'desktop' && (
         <aside className={styles.rail} aria-label="Scores and chat">
           {scoreBoard}
-          <section className={styles.chat} aria-label="Chat">
-            <h2 className={styles.chatHeading}>Chat</h2>
-            {chat}
+          <section className={styles.chat} aria-labelledby="chat-heading">
+            <h2 className={styles.chatHeading} id="chat-heading">
+              <button
+                type="button"
+                className={styles.chatToggle}
+                aria-expanded={chatExpanded}
+                aria-controls="chat-body"
+                aria-label={withUnread('Chat', unread)}
+                onClick={() => setChatExpanded((open) => !open)}
+              >
+                Chat
+                <UnreadBadge count={unread} />
+                <ChevronDown aria-hidden="true" strokeWidth={1.75} className={styles.chevron} />
+              </button>
+            </h2>
+            <div id="chat-body" className={styles.chatBody} hidden={!chatExpanded}>
+              {chatPanel('fill')}
+            </div>
           </section>
         </aside>
       )}
       {bp === 'tablet' && (
         <Drawer open={railOpen} title="Scores and chat" onClose={() => setRailOpen(false)}>
           {scoreBoard}
-          {chat}
+          <section className={styles.chat} aria-label="Chat">
+            <h3 className={styles.chatHeading}>Chat</h3>
+            {chatPanel('rail')}
+          </section>
         </Drawer>
       )}
       {bp === 'phone' && (
@@ -333,9 +393,17 @@ function TableView({
           open={railOpen}
           title="Scores and chat"
           onClose={() => setRailOpen(false)}
+          activeTab={sheetTab}
+          onTabChange={setSheetTab}
           tabs={[
             { id: 'scores', label: 'Scores', content: scoreBoard },
-            { id: 'chat', label: 'Chat', content: chat },
+            {
+              id: 'chat',
+              label: 'Chat',
+              content: chatPanel('sheet'),
+              description: unread > 0 ? `${unread} unread` : undefined,
+              adornment: <UnreadBadge count={unread} />,
+            },
           ]}
         />
       )}

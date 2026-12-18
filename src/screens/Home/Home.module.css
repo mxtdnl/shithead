@@ -1,4 +1,5 @@
 .page {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -62,4 +63,12 @@
   border-radius: var(--radius-sm);
   color: var(--color-text-on-wood-accent);
   font-weight: var(--font-weight-semibold);
+}
+
+/* Sound settings, top right. */
+.sound {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: var(--z-chrome);
 }

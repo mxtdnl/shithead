@@ -1,0 +1,181 @@
+/* Parchment notes on oak (DESIGN_STYLE.md §9). Sits on the rail, drawer or sheet (oak-800). */
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--color-text-on-wood);
+}
+
+.logWrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.log {
+  height: var(--chat-log-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-table-edge);
+  box-shadow: var(--shadow-inset-wood);
+  scrollbar-width: thin;
+}
+
+.sheet .log {
+  height: var(--chat-log-height-sheet);
+}
+
+/* Desktop rail: the log takes whatever height is left. */
+.fill {
+  flex: 1;
+  min-height: 0;
+}
+
+.fill .logWrap {
+  flex: 1;
+  min-height: var(--chat-log-min-height);
+}
+
+.fill .log {
+  flex: 1;
+  height: auto;
+}
+
+.log:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring), var(--shadow-inset-wood);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A small paper note. */
+.note {
+  display: flex;
+  flex-direction: column;
+  align-self: flex-start;
+  max-width: 85%;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm) var(--radius-md) var(--radius-md) var(--radius-md);
+  background: var(--color-chat-note);
+  box-shadow: var(--shadow-card);
+  color: var(--color-text-on-paper);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.own {
+  align-self: flex-end;
+  border-radius: var(--radius-md) var(--radius-sm) var(--radius-md) var(--radius-md);
+  background: var(--color-chat-note-own);
+}
+
+.name {
+  color: var(--color-chat-meta);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.text {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-snug);
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-text-on-wood-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Shown when someone writes while you are reading back. */
+.newMessages {
+  position: absolute;
+  bottom: var(--space-2);
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--hit-min);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--material-brass);
+  box-shadow: var(--shadow-card);
+  color: var(--color-text-on-brass);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  translate: -50% 0;
+}
+
+.newMessages:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring), var(--shadow-card);
+}
+
+.newMessages > svg {
+  width: var(--icon-size-ui);
+  height: var(--icon-size-ui);
+}
+
+/* Banter: one row of brass-outlined chips that scrolls sideways. */
+.chips {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding: var(--space-1);
+  scrollbar-width: thin;
+}
+
+.chip {
+  flex: none;
+  min-height: var(--hit-min);
+  padding: 0 var(--space-3);
+  border: var(--border-hairline) solid var(--color-chip-outline);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-on-wood-accent);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: var(--color-table-edge);
+}
+
+.chip:active {
+  translate: 0 1px;
+}
+
+.chip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.form {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.field {
+  flex: 1;
+}
+
+.send {
+  flex: none;
+  min-width: var(--button-min-height);
+  padding-inline: var(--space-3);
+}

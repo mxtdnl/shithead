@@ -1,0 +1,96 @@
+/* Brass sound button and its parchment popover (DESIGN_STYLE.md §9). */
+.root {
+  position: relative;
+  display: inline-block;
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  z-index: var(--z-popover);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: var(--popover-width);
+  max-width: calc(100vw - var(--space-4));
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--material-paper);
+  box-shadow: var(--shadow-panel);
+  color: var(--color-text-on-paper);
+}
+
+.start {
+  left: 0;
+}
+
+.end {
+  right: 0;
+}
+
+/* Styleguide: the open popover in the flow. */
+.inline {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.inline .panel {
+  position: static;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'switch value'
+    'slider slider';
+  align-items: center;
+  column-gap: var(--space-2);
+}
+
+.switch {
+  grid-area: switch;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--hit-min);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.switch input {
+  width: var(--control-size);
+  height: var(--control-size);
+  margin: 0;
+  accent-color: var(--color-control-on-paper);
+  cursor: pointer;
+}
+
+.switch input:focus-visible,
+.slider:focus-visible {
+  border-radius: var(--radius-sm);
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.value {
+  grid-area: value;
+  color: var(--color-text-on-paper-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.slider {
+  grid-area: slider;
+  width: 100%;
+  height: var(--hit-min);
+  margin: 0;
+  accent-color: var(--color-control-on-paper);
+  cursor: pointer;
+}
+
+.inactive {
+  opacity: var(--opacity-disabled);
+}

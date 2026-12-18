@@ -186,6 +186,15 @@
 
   /* Inputs */
   --color-ink-line: var(--stout-700);                /* 2px rule under text inputs */
+  --color-control-on-paper: var(--stout-700);        /* switches and sliders on paper (non-text, ≥ 3:1) */
+
+  /* Chat (Session 10) */
+  --color-chat-note: var(--parchment-100);           /* others' messages; stout-900 text */
+  --color-chat-note-own: var(--parchment-200);       /* your messages, right-aligned */
+  --color-chat-meta: var(--stout-600);               /* sender name on a note: 7.16:1 on parchment-100 */
+  --color-chip-outline: var(--brass-400);            /* banter chip outline on oak */
+  --color-badge: var(--ember-400);                   /* unread count; stout-900 text 7.44:1 */
+  --color-text-on-badge: var(--stout-900);
 
   /* Overlays */
   --color-scrim: rgb(12 7 4 / 0.6);                  /* behind modals, drawers and sheets */
@@ -367,6 +376,12 @@
   --modal-width: 32rem;
   --toast-width: 24rem;
   --sheet-max-height: 85dvh;
+  --popover-width: 18rem;       /* sound settings popover */
+  --chat-log-height: 18rem;     /* chat message list in the rail and drawer */
+  --chat-log-height-sheet: 38dvh;
+  --chat-log-min-height: 8rem;  /* desktop rail: the log fills what is left, never less */
+  --control-size: 1.25rem;      /* checkbox / switch box inside a 44px row */
+  --badge-size: 1.25rem;        /* unread count bubble */
 
   /* Opacity */
   --opacity-disabled: 0.55;     /* disabled controls (exempt from text contrast, WCAG 1.4.3) */
@@ -395,6 +410,7 @@
   --z-hand: 30;
   --z-flight: 35;        /* cards in flight (motion layer) */
   --z-chrome: 40;
+  --z-popover: 45;       /* sound settings popover, above the chrome */
   --z-drawer: 50;
   --z-modal: 60;
   --z-toast: 70;

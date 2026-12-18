@@ -5,17 +5,35 @@ export interface SheetTab {
   id: string;
   label: string;
   content: ReactNode;
+  /** Extra words for the tab's accessible name, e.g. "3 unread". */
+  description?: string;
+  /** Drawn after the label, e.g. an unread badge. */
+  adornment?: ReactNode;
 }
 
 export interface BottomSheetProps extends Omit<SheetProps, 'children'> {
   /** Tabs across the top, e.g. Scores and Chat. */
   tabs: readonly SheetTab[];
   initialTab?: string;
+  /** Controlled: the open tab. */
+  activeTab?: string;
+  onTabChange?: (id: string) => void;
 }
 
 /** Oak sheet from the bottom edge with tabs: the phone home of the chalkboard and chat. */
-export function BottomSheet({ tabs, initialTab, ...props }: BottomSheetProps) {
-  const [active, setActive] = useState(initialTab ?? tabs[0]?.id);
+export function BottomSheet({
+  tabs,
+  initialTab,
+  activeTab,
+  onTabChange,
+  ...props
+}: BottomSheetProps) {
+  const [own, setOwn] = useState(initialTab ?? tabs[0]?.id);
+  const active = activeTab ?? own;
+  const setActive = (id: string) => {
+    setOwn(id);
+    onTabChange?.(id);
+  };
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const base = useId();
   const current = tabs.find((tab) => tab.id === active) ?? tabs[0];
@@ -55,8 +73,10 @@ export function BottomSheet({ tabs, initialTab, ...props }: BottomSheetProps) {
               className={sheetStyles.tab}
               onClick={() => setActive(tab.id)}
               onKeyDown={onKeyDown}
+              aria-label={tab.description ? `${tab.label}, ${tab.description}` : undefined}
             >
               {tab.label}
+              {tab.adornment}
             </button>
           );
         })}
