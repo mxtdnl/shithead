@@ -1,4 +1,4 @@
-import { MessageSquare, PanelRightOpen } from 'lucide-react';
+import { DoorOpen, MessageSquare, PanelRightOpen } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   cardCounts,
@@ -13,9 +13,11 @@ import type { GameDriver, SeatMeta } from '../../drivers';
 import { connectDriver, useGameView, useSelection, type GameView } from '../../state';
 import {
   BottomSheet,
+  Button,
   Chalkboard,
   Drawer,
   IconButton,
+  Modal,
   pileStatusText,
   RearrangeTray,
   TableScene,
@@ -29,7 +31,15 @@ import {
   type ScoreRow,
 } from '../../ui';
 import { cueFor } from './cues';
-import { MUST_PICK_UP, REARRANGE_LINE, roundLine, toastFor } from './copy';
+import {
+  LEAVE_BODY,
+  LEAVE_TITLE,
+  MUST_PICK_UP,
+  REARRANGE_LINE,
+  roundLine,
+  seatToasts,
+  toastFor,
+} from './copy';
 import { PlayArea } from './PlayArea';
 import styles from './Table.module.css';
 
@@ -38,6 +48,11 @@ export interface TableProps {
   /** Shown on the WinnerSign when given (the host's button). */
   onRematch?: () => void;
   onLeave: () => void;
+  /**
+   * Live tables: offer a Leave button during the game, behind a confirmation
+   * (the landlord plays the seat to the end).
+   */
+  confirmLeave?: boolean;
   /** Room code for the chalkboard; local games have none. */
   roomCode?: string;
   scores?: readonly ScoreRow[];
@@ -55,8 +70,9 @@ export function Table(props: TableProps) {
 }
 
 function presenceOf(meta: SeatMeta | undefined): Presence {
-  if (!meta || meta.presence === 'online') return 'online';
-  return meta.controller === 'bot' ? 'takeover' : 'away';
+  if (!meta || meta.kind === 'bot') return 'online';
+  if (meta.controller === 'bot') return 'takeover';
+  return meta.presence === 'online' ? 'online' : 'away';
 }
 
 function namesOf(view: GameView): Partial<Record<SeatId, string>> {
@@ -80,7 +96,15 @@ function announcementFor(view: GameView, names: Partial<Record<SeatId, string>>)
   return parts.map((p) => (/[.!?]$/.test(p) ? p : `${p}.`)).join(' ');
 }
 
-function TableView({ driver, onRematch, onLeave, roomCode, scores = [], children }: TableProps) {
+function TableView({
+  driver,
+  onRematch,
+  onLeave,
+  confirmLeave = false,
+  roomCode,
+  scores = [],
+  children,
+}: TableProps) {
   useEffect(() => connectDriver(driver), [driver]);
   const view = useGameView((s) => s.view);
   const selection = useSelection((s) => s.cards);
@@ -88,6 +112,7 @@ function TableView({ driver, onRematch, onLeave, roomCode, scores = [], children
   const toast = useToast();
   const bp = useBreakpoint();
   const [railOpen, setRailOpen] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [announcement, setAnnouncement] = useState({ text: '', n: 0 });
 
   // Motion cue from the change in state (state.last), derived during render.
@@ -104,13 +129,22 @@ function TableView({ driver, onRematch, onLeave, roomCode, scores = [], children
   }, []);
 
   // Toasts and announcements once per new state.
-  const seen = useRef<{ state: GameState; viewer: SeatId } | null>(null);
+  const seen = useRef<{
+    state: GameState;
+    viewer: SeatId;
+    seats: GameView['seats'];
+  } | null>(null);
   useEffect(() => {
     if (!view) return;
     const before = seen.current;
-    seen.current = { state: view.state, viewer: view.viewerSeat };
+    seen.current = { state: view.state, viewer: view.viewerSeat, seats: view.seats };
     if (!before) return;
     const names = namesOf(view);
+    // Players stepping outside, the landlord stepping in, and players coming back.
+    for (const line of seatToasts(before.seats, view.seats, view.state.order)) {
+      toast.show(line, 'info');
+      announce(line);
+    }
     const moved = before.state !== view.state && view.state.version > before.state.version;
     if (moved) {
       const t = toastFor(view.state.last, names);
@@ -132,7 +166,13 @@ function TableView({ driver, onRematch, onLeave, roomCode, scores = [], children
   const submit = useCallback(
     async (move: Move) => {
       const result = await driver.submit(move);
-      if (!result.ok) toast.show(result.error.message, 'error');
+      if (!result.ok) {
+        // Another move landed first: a gentle word, not an error.
+        toast.show(
+          result.error.message,
+          result.error.code === 'STALE_OR_ILLEGAL' ? 'info' : 'error',
+        );
+      }
     },
     [driver, toast],
   );
@@ -158,6 +198,8 @@ function TableView({ driver, onRematch, onLeave, roomCode, scores = [], children
       name: meta?.name ?? seat,
       presence: presenceOf(meta),
       isBot: meta?.kind === 'bot',
+      awaySecondsLeft: meta?.awaySecondsLeft,
+      awayGraceSeconds: meta?.awayGraceSeconds,
       handCount: p.hand.length,
       downCount: p.down.filter((c) => c !== null).length,
       upcards: p.up,
@@ -243,6 +285,14 @@ function TableView({ driver, onRematch, onLeave, roomCode, scores = [], children
             />
           </div>
         )}
+        {confirmLeave && !finished && (
+          <IconButton
+            className={styles.leaveButton}
+            label="Leave the table"
+            icon={<DoorOpen aria-hidden="true" strokeWidth={1.75} />}
+            onClick={() => setLeaving(true)}
+          />
+        )}
         {bp === 'tablet' && (
           <button
             type="button"
@@ -289,6 +339,30 @@ function TableView({ driver, onRematch, onLeave, roomCode, scores = [], children
           ]}
         />
       )}
+
+      <Modal
+        open={leaving && !finished}
+        title={LEAVE_TITLE}
+        onClose={() => setLeaving(false)}
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setLeaving(false)}>
+              Stay
+            </Button>
+            <Button
+              variant="danger"
+              onClick={() => {
+                setLeaving(false);
+                onLeave();
+              }}
+            >
+              Leave
+            </Button>
+          </>
+        }
+      >
+        <p>{LEAVE_BODY}</p>
+      </Modal>
 
       <div className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">
         <span key={announcement.n} data-announcement="">

@@ -60,6 +60,6 @@ describe('SeatPlaque', () => {
 
   it('says when the landlord has taken over', () => {
     render(<SeatPlaque name="Jo" presence="takeover" handCount={3} downCount={3} upcards={[]} />);
-    expect(screen.getByText("The landlord's playing for them")).toBeInTheDocument();
+    expect(screen.getByText("The landlord's playing for Jo")).toBeInTheDocument();
   });
 });

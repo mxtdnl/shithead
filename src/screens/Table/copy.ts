@@ -1,6 +1,7 @@
 // Table copy (DESIGN_STYLE.md §13).
 
 import { rankOf, type Card, type LastAction, type SeatId } from '../../engine';
+import type { SeatMeta } from '../../drivers';
 import { RANK_WORDS } from '../../ui';
 
 type Names = Partial<Record<SeatId, string>>;
@@ -39,4 +40,33 @@ export function toastFor(
     };
   }
   return null;
+}
+
+export const LEAVE_TITLE = 'Leave the table?';
+export const LEAVE_BODY = 'The landlord will play out your cards for the rest of this game.';
+
+/** "{Name} stepped outside", "The landlord's playing for {Name}", "{Name}'s back at the table". */
+export function seatToasts(
+  before: Readonly<Partial<Record<SeatId, SeatMeta>>>,
+  after: Readonly<Partial<Record<SeatId, SeatMeta>>>,
+  order: readonly SeatId[],
+): string[] {
+  const lines: string[] = [];
+  for (const seat of order) {
+    const was = before[seat];
+    const now = after[seat];
+    if (!was || !now || now.kind !== 'human') continue;
+    if (was.controller === 'self' && now.controller === 'bot') {
+      lines.push(`The landlord's playing for ${now.name}`);
+    } else if (was.controller === 'bot' && now.controller === 'self') {
+      lines.push(`${now.name}'s back at the table`);
+    } else if (
+      now.controller === 'self' &&
+      was.presence === 'online' &&
+      now.presence === 'offline'
+    ) {
+      lines.push(`${now.name} stepped outside`);
+    }
+  }
+  return lines;
 }

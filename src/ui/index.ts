@@ -20,6 +20,7 @@ export {
 export { RoomCode, type RoomCodeProps } from './RoomCode/RoomCode';
 export {
   AWAY_GRACE_SECONDS,
+  presenceLabel,
   SeatPlaque,
   type Presence,
   type SeatPlaqueProps,

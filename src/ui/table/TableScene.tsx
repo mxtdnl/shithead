@@ -19,6 +19,8 @@ export interface SceneSeat {
   downCount: number;
   upcards: readonly CardCode[];
   awaySecondsLeft?: number;
+  /** The whole wait before a takeover, for the ring timer. */
+  awayGraceSeconds?: number;
 }
 
 export interface TableSceneProps {
@@ -95,6 +97,7 @@ export function TableScene({
           downCount={seat.downCount}
           upcards={seat.upcards}
           awaySecondsLeft={seat.awaySecondsLeft}
+          awayGraceSeconds={seat.awayGraceSeconds}
           pointer={pos.pointer}
           compact={bp === 'phone'}
         />

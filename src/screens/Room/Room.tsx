@@ -1,9 +1,24 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { addBot, leaveRoom, removeBot, startGame, TAKEOVER_MS, type JoinRefusal } from '../../net';
+import { createRng, type SeatId } from '../../engine';
+import { BotRunner } from '../../drivers';
+import { FirebaseDriver, startLiveGame } from '../../drivers/FirebaseDriver';
+import {
+  addBot,
+  leaveRoom,
+  removeBot,
+  scoreboard,
+  seatOf,
+  startReferee,
+  type JoinRefusal,
+  type NetContext,
+  type StartResult,
+} from '../../net';
 import { normaliseCode } from '../../net/types';
+import { readRoomParams, type RoomParams } from './params';
 import { storedName } from '../../state';
-import { Button, PlaceholderScreen, ToastProvider, useToast } from '../../ui';
+import { Button, PlaceholderScreen, ToastProvider, useToast, type ScoreRow } from '../../ui';
+import { Table } from '../Table/Table';
 import { Lobby } from './Lobby';
 import { useRoom } from './useRoom';
 
@@ -22,24 +37,33 @@ const REFUSALS: Record<JoinRefusal, { title: string; body: string }> = {
   },
 };
 
+const START_REFUSALS: Record<Extract<StartResult, { ok: false }>['reason'], string> = {
+  'not-host': 'Only the host can deal.',
+  'too-few': 'Needs at least two at the table — invite a friend or add a bot.',
+  'in-progress': 'There’s already a game on.',
+  gone: 'That table’s been cleared away.',
+};
+
 const TEST_HOOKS = import.meta.env.DEV || import.meta.env.MODE === 'emulator';
 
-/** ?takeoverMs= (development and emulator builds only). */
-function readTakeoverMs(): number {
-  if (!TEST_HOOKS) return TAKEOVER_MS;
-  const raw = new URLSearchParams(window.location.search).get('takeoverMs');
-  const n = raw === null ? NaN : Number(raw);
-  return Number.isInteger(n) && n > 0 ? n : TAKEOVER_MS;
+declare global {
+  interface Window {
+    /** Development and e2e builds: the live table's driver. */
+    __room?: { driver: FirebaseDriver };
+  }
 }
 
-/** /room/:code — joins (via the Name screen if needed) and shows the lobby. Lazy-loaded. */
+/** /room/:code — joins (via the Name screen if needed), then the lobby or the table. Lazy-loaded. */
 export function Room() {
   const { code: raw = '' } = useParams();
   const code = normaliseCode(raw);
   const [name] = useState(storedName);
 
   if (!code) return <Refused reason="not-found" />;
-  if (!name) return <Navigate to={`/name?next=${encodeURIComponent(`/room/${code}`)}`} replace />;
+  if (!name) {
+    const next = `/room/${code}${window.location.search}`;
+    return <Navigate to={`/name?next=${encodeURIComponent(next)}`} replace />;
+  }
   return (
     <ToastProvider>
       <RoomSession code={code} name={name} />
@@ -57,11 +81,8 @@ function Refused({ reason }: { reason: JoinRefusal }) {
 }
 
 function RoomSession({ code, name }: { code: string; name: string }) {
-  const navigate = useNavigate();
-  const toast = useToast();
-  const [takeoverMs] = useState(readTakeoverMs);
-  const { state, retry, markLeaving } = useRoom(code, name, takeoverMs);
-  const [busy, setBusy] = useState(false);
+  const [params] = useState(() => readRoomParams(window.location.search));
+  const { state, retry, markLeaving } = useRoom(code, name);
 
   switch (state.kind) {
     case 'joining':
@@ -86,8 +107,40 @@ function RoomSession({ code, name }: { code: string; name: string }) {
         </PlaceholderScreen>
       );
   }
+  return <Seated code={code} params={params} room={state} markLeaving={markLeaving} />;
+}
 
-  const { ctx } = state;
+type SeatedState = Extract<ReturnType<typeof useRoom>['state'], { kind: 'seated' }>;
+
+function Seated({
+  code,
+  params,
+  room,
+  markLeaving,
+}: {
+  code: string;
+  params: RoomParams;
+  room: SeatedState;
+  markLeaving: () => void;
+}) {
+  const navigate = useNavigate();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const { ctx, meta, seats, presence, game, results } = room;
+  const driver = useLiveDriver(ctx, code, params);
+
+  const scores: ScoreRow[] = useMemo(
+    () =>
+      scoreboard(results).map(({ id, name, wins, shitheads, games }) => ({
+        id,
+        name,
+        wins,
+        shitheads,
+        games,
+      })),
+    [results],
+  );
+
   const act = (action: () => Promise<unknown>, failure: string) => {
     setBusy(true);
     action()
@@ -95,24 +148,88 @@ function RoomSession({ code, name }: { code: string; name: string }) {
       .finally(() => setBusy(false));
   };
 
+  const deal = () =>
+    act(async () => {
+      const rng = params.seed === null ? undefined : createRng(params.seed + meta.gameNumber);
+      const result = await startLiveGame(ctx, code, { rng });
+      if (!result.ok) toast.show(START_REFUSALS[result.reason], 'error');
+    }, 'Couldn’t deal. Try again.');
+
+  const leave = () => {
+    markLeaving();
+    setBusy(true);
+    leaveRoom(ctx, code)
+      .catch(() => undefined)
+      .finally(() => navigate('/'));
+  };
+
+  const mySeat: SeatId | null = seatOf(seats, ctx.uid);
+  const atTable =
+    meta.status !== 'lobby' && game !== null && mySeat !== null && game.order.includes(mySeat);
+
+  if (atTable) {
+    return (
+      <Table
+        key={meta.gameNumber}
+        driver={driver}
+        roomCode={code}
+        scores={scores}
+        onRematch={meta.hostUid === ctx.uid ? deal : undefined}
+        onLeave={leave}
+        confirmLeave
+      />
+    );
+  }
+
   return (
     <Lobby
       code={code}
       myUid={ctx.uid}
-      meta={state.meta}
-      seats={state.seats}
-      presence={state.presence}
+      meta={meta}
+      seats={seats}
+      presence={presence}
+      scores={scores}
       busy={busy}
       onAddBot={() => act(() => addBot(ctx, code), 'Couldn’t add a bot. Try again.')}
       onRemoveBot={(seat) => act(() => removeBot(ctx, code, seat), 'Couldn’t remove the bot.')}
-      onStart={() => act(() => startGame(ctx, code), 'Couldn’t start the game. Try again.')}
-      onLeave={() => {
-        markLeaving();
-        setBusy(true);
-        leaveRoom(ctx, code)
-          .catch(() => undefined)
-          .finally(() => navigate('/'));
-      }}
+      onStart={deal}
+      onLeave={leave}
     />
   );
+}
+
+/**
+ * The room's FirebaseDriver for as long as you are seated, and the referee's duties
+ * (bots, takeovers, host migration, results) while roles.referee picks this client.
+ */
+function useLiveDriver(ctx: NetContext, code: string, params: RoomParams): FirebaseDriver {
+  const { takeoverMs, seed, thinkMs } = params;
+  const driver = useMemo(
+    () => new FirebaseDriver({ ctx, code, takeoverMs, autoStart: false }),
+    [ctx, code, takeoverMs],
+  );
+
+  useEffect(() => {
+    const stopDriver = driver.start();
+    if (TEST_HOOKS) window.__room = { driver };
+    const stopReferee = startReferee({
+      ctx,
+      code,
+      takeoverMs,
+      runBots: () => {
+        const runner = new BotRunner(driver, {
+          rng: seed === null ? undefined : createRng(seed + 1),
+          thinkMs: thinkMs ?? undefined,
+        });
+        return () => runner.dispose();
+      },
+    });
+    return () => {
+      stopReferee();
+      stopDriver();
+      if (TEST_HOOKS && window.__room?.driver === driver) delete window.__room;
+    };
+  }, [ctx, code, driver, takeoverMs, seed, thinkMs]);
+
+  return driver;
 }
