@@ -295,7 +295,7 @@ All components consume semantic tokens and expose no colour props.
 | `IconButton` | Brass disc | 44px circle; `aria-label` required. Icons from `lucide-react`, 1.75 stroke. |
 | `TextInput` | Parchment | Stout-900 text, 2px stout-700 bottom rule ("ink line"), focus ring. Labels always visible above, never placeholder-only. |
 | `RoomCode` | Chalkboard | 4 letters, Source Sans 3 Bold, chalk-yellow, letter-spaced; Copy-link icon button. |
-| `SeatPlaque` | Brass on oak | Name (Fraunces 600), presence dot + label, counts: hand n / down n; miniature upcards. Active turn: `--glow-turn` and an ember pointer chevron towards the table centre. Bot: brass "Bot" badge. Disconnected: dimmed with "Stepped outside" and a 60s ring timer; on takeover: "The landlord's playing for them". |
+| `SeatPlaque` | Brass on oak | Name (Fraunces 600), presence dot + label, counts: hand n / down n; miniature upcards. Active turn: `--glow-turn` and an ember pointer chevron towards the table centre. Bot: brass "Bot" badge. Disconnected: dimmed with "Stepped outside" and a 60s ring timer; on takeover: "The landlord's playing for {Name}". |
 | `PileStatus` | Brass plaque | Copy per §8.5. `aria-live="polite"`. |
 | `ActionBar` | Oak shelf | **Play** (primary; disabled until a legal selection) and **Pick up** (secondary; disabled when the pile is empty). Shows the selection summary: "Play 2 × 9". |
 | `RearrangeTray` | Recessed oak (`--shadow-inset-wood`) | Hand and upcards side by side; tap a hand card then an upcard to swap; drag on pointer devices. **Ready** button; list of who is ready. |

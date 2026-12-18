@@ -1,8 +1,15 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { LocalDriver } from '../../drivers';
-import { legalMoves } from '../../engine';
+import {
+  LocalDriver,
+  type DriverListener,
+  type DriverSnapshot,
+  type GameDriver,
+  type SeatMeta,
+  type SubmitResult,
+} from '../../drivers';
+import { legalMoves, type Move, type SeatId } from '../../engine';
 import { Table } from './Table';
 
 const seats = [{ name: 'Sam' }, { name: 'Alex' }];
@@ -51,5 +58,95 @@ describe('Table', () => {
     expect(onRematch).toHaveBeenCalledTimes(1);
     await userEvent.click(within(sign).getByRole('button', { name: 'Leave' }));
     expect(onLeave).toHaveBeenCalledTimes(1);
+  });
+});
+
+/** A LocalDriver whose seat metadata a test can change, as a live table's would. */
+class LiveishDriver implements GameDriver {
+  readonly local = new LocalDriver({ seats, seed: 11, firstSeat: 0 });
+  private meta: Partial<Record<SeatId, SeatMeta>> = {};
+  private readonly listeners = new Set<DriverListener>();
+  refuse = false;
+
+  private snap(): DriverSnapshot {
+    const base = this.local.value;
+    const merged: Partial<Record<SeatId, SeatMeta>> = { ...base.seats };
+    for (const [seat, over] of Object.entries(this.meta)) {
+      merged[seat as SeatId] = { ...(base.seats[seat as SeatId] as SeatMeta), ...over };
+    }
+    return { ...base, seats: merged };
+  }
+  setSeat(seat: SeatId, over: Partial<SeatMeta>) {
+    this.meta = { ...this.meta, [seat]: { ...this.meta[seat], ...over } };
+    for (const l of this.listeners) l(this.snap());
+  }
+  subscribe(listener: DriverListener) {
+    this.listeners.add(listener);
+    listener(this.snap());
+    return () => void this.listeners.delete(listener);
+  }
+  async submit(move: Move): Promise<SubmitResult> {
+    if (this.refuse) {
+      return {
+        ok: false,
+        error: { code: 'STALE_OR_ILLEGAL', message: 'Too slow — the table moved on.' },
+      };
+    }
+    const r = await this.local.submit(move);
+    for (const l of this.listeners) l(this.snap());
+    return r;
+  }
+  dispose() {}
+}
+
+describe('Table at a live table', () => {
+  it('asks before leaving during a game', async () => {
+    const onLeave = vi.fn();
+    render(<Table driver={new LiveishDriver()} onLeave={onLeave} confirmLeave />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Leave the table' }));
+    const dialog = screen.getByRole('dialog', { name: 'Leave the table?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Stay' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(onLeave).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Leave the table' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Leave the table?' })).getByRole('button', {
+        name: 'Leave',
+      }),
+    );
+    expect(onLeave).toHaveBeenCalledTimes(1);
+  });
+
+  it('has no Leave button at a practice table', () => {
+    render(<Table driver={new LiveishDriver()} onLeave={() => {}} />);
+    expect(screen.queryByRole('button', { name: 'Leave the table' })).not.toBeInTheDocument();
+  });
+
+  it('shows a player stepping outside, the landlord stepping in, and their return', () => {
+    const driver = new LiveishDriver();
+    render(<Table driver={driver} onLeave={() => {}} />);
+    const alex = () => screen.getByRole('region', { name: "Alex's seat" });
+
+    act(() => driver.setSeat('s1', { presence: 'offline', awaySecondsLeft: 42 }));
+    expect(within(alex()).getByText('Stepped outside')).toBeInTheDocument();
+    expect(within(alex()).getByText('42 seconds before the landlord steps in')).toBeInTheDocument();
+    expect(screen.getAllByText('Alex stepped outside').length).toBeGreaterThan(0);
+
+    act(() => driver.setSeat('s1', { controller: 'bot', awaySecondsLeft: undefined }));
+    expect(alex()).toHaveAttribute('data-presence', 'takeover');
+    expect(within(alex()).getByText("The landlord's playing for Alex")).toBeInTheDocument();
+
+    act(() => driver.setSeat('s1', { controller: 'self', presence: 'online' }));
+    expect(alex()).toHaveAttribute('data-presence', 'online');
+    expect(screen.getAllByText("Alex's back at the table").length).toBeGreaterThan(0);
+  });
+
+  it('turns a refused move into a gentle toast', async () => {
+    const driver = new LiveishDriver();
+    driver.refuse = true;
+    render(<Table driver={driver} onLeave={() => {}} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Ready' }));
+    expect(await screen.findByText('Too slow — the table moved on.')).toBeInTheDocument();
   });
 });

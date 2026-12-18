@@ -7,7 +7,7 @@ import {
   type DbPresenceMap,
   type DbSeats,
 } from '../../net/types';
-import { Button, Chalkboard } from '../../ui';
+import { Button, Chalkboard, type ScoreRow } from '../../ui';
 import styles from './Lobby.module.css';
 
 export const WAITING_COPY = 'Pull up a chair — share the code below';
@@ -18,6 +18,8 @@ export interface LobbyProps {
   meta: DbMeta;
   seats: DbSeats;
   presence: DbPresenceMap;
+  /** The room scoreboard, derived from results. */
+  scores?: readonly ScoreRow[];
   busy?: boolean;
   onAddBot: () => void;
   onRemoveBot: (seat: SeatId) => void;
@@ -33,13 +35,14 @@ const PRESENCE_LABEL: Record<SeatPresence, string> = {
   bot: 'Bot',
 };
 
-/** The lobby: code and link on the chalkboard, seats, and the host's controls (Session 8). */
+/** The lobby: code, link and scores on the chalkboard, seats, and the host's controls. */
 export function Lobby({
   code,
   myUid,
   meta,
   seats,
   presence,
+  scores = [],
   busy = false,
   onAddBot,
   onRemoveBot,
@@ -59,13 +62,13 @@ export function Lobby({
 
         {playing ? (
           <p className={styles.copy} role="status">
-            The cards are on their way. Live play opens soon.
+            There’s a game on. You’re in for the next one.
           </p>
         ) : (
           (!isHost || count < MIN_PLAYERS) && <p className={styles.copy}>{WAITING_COPY}</p>
         )}
 
-        <Chalkboard roomCode={code} scores={[]} className={styles.board} />
+        <Chalkboard roomCode={code} scores={scores} className={styles.board} />
 
         <section aria-labelledby="seats-heading" className={styles.seatsSection}>
           <h2 id="seats-heading" className={styles.heading}>

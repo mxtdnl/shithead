@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { aCard, roundLine, toastFor } from './copy';
+import type { SeatMeta } from '../../drivers';
+import { aCard, roundLine, seatToasts, toastFor } from './copy';
 
 const names = { s0: 'Sam', s1: 'Alex' } as const;
 
@@ -41,5 +42,32 @@ describe('table copy (DESIGN_STYLE.md §13)', () => {
       ),
     ).toBeNull();
     expect(toastFor(null, names)).toBeNull();
+  });
+});
+
+describe('seatToasts', () => {
+  const meta = (over: Partial<SeatMeta> = {}): SeatMeta => ({
+    name: 'Alex',
+    kind: 'human',
+    presence: 'online',
+    controller: 'self',
+    ...over,
+  });
+  const order = ['s0', 's1'] as const;
+
+  it('says when someone steps outside, when the landlord steps in, and when they are back', () => {
+    const online = { s1: meta() };
+    const away = { s1: meta({ presence: 'offline' }) };
+    const taken = { s1: meta({ presence: 'offline', controller: 'bot' }) };
+    const back = { s1: meta() };
+    expect(seatToasts(online, away, order)).toEqual(['Alex stepped outside']);
+    expect(seatToasts(away, taken, order)).toEqual(["The landlord's playing for Alex"]);
+    expect(seatToasts(taken, back, order)).toEqual(["Alex's back at the table"]);
+  });
+
+  it('is quiet when nothing changes, and for bots', () => {
+    expect(seatToasts({ s1: meta() }, { s1: meta() }, order)).toEqual([]);
+    const bot = meta({ name: 'Landlord', kind: 'bot', controller: 'bot' });
+    expect(seatToasts({ s0: bot }, { s0: { ...bot, presence: 'offline' } }, order)).toEqual([]);
   });
 });

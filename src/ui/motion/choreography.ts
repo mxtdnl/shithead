@@ -75,8 +75,15 @@ function animate(
   return a;
 }
 
+/**
+ * Puts a card that has left into the motion layer. Usually React has already detached its
+ * element; but React may also have reused that DOM node for another card in the same place
+ * (an upcard played, the downcard beneath now a button). A connected node still belongs to
+ * the scene, so the ghost is a copy of it.
+ */
 function ghost(ctx: Context, el: HTMLElement, box: Box): HTMLElement {
-  const g = placeGhost(ctx.layer, el, box);
+  const node = el.isConnected ? (el.cloneNode(true) as HTMLElement) : el;
+  const g = placeGhost(ctx.layer, node, box);
   ctx.running.ghosts.push(g);
   return g;
 }
@@ -309,8 +316,10 @@ function playBurn(ctx: Context, gone: CardBox[]) {
   }
 
   // Played cards land on the pile first.
+  const ghosts = new Map<CardBox, HTMLElement>();
   for (const box of played) {
     const g = ghost(ctx, box.el, box);
+    ghosts.set(box, g);
     const dx = pile.x - box.x;
     const dy = pile.y - box.y;
     const s = box.w ? pile.w / box.w : 1;
@@ -328,7 +337,7 @@ function playBurn(ctx: Context, gone: CardBox[]) {
 
   // Then the whole pile is tossed up into the fire, shrinking and fading.
   gone.forEach((box, i) => {
-    const g = box.el.isConnected ? box.el : ghost(ctx, box.el, box);
+    const g = ghosts.get(box) ?? ghost(ctx, box.el, box);
     const isPlayed = played.includes(box);
     const sx = isPlayed ? pile.x - box.x : 0;
     const sy = isPlayed ? pile.y - box.y : 0;

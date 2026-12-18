@@ -2,6 +2,8 @@ import { RoomCode } from '../RoomCode/RoomCode';
 import styles from './Chalkboard.module.css';
 
 export interface ScoreRow {
+  /** Stable key (a uid, or the bot's name); defaults to the name. */
+  id?: string;
   name: string;
   wins: number;
   /** Rounds finished as the Shithead. */
@@ -41,7 +43,7 @@ export function Chalkboard({ roomCode, scores, roomUrl, className }: ChalkboardP
           </thead>
           <tbody>
             {scores.map((row) => (
-              <tr key={row.name}>
+              <tr key={row.id ?? row.name}>
                 <th scope="row">{row.name}</th>
                 <td>{row.wins}</td>
                 <td className={styles.shithead}>{row.shitheads}</td>

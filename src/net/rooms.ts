@@ -62,8 +62,13 @@ export function lowestFreeSeat(seats: DbSeats | null | undefined): SeatId | null
   return SEAT_IDS.find((id) => !seats?.[id]) ?? null;
 }
 
+/** Your seat, if you hold one you have not left. */
 export function seatOf(seats: DbSeats | null | undefined, uid: string): SeatId | null {
-  return SEAT_IDS.find((id) => seats?.[id]?.kind === 'human' && seats[id]?.uid === uid) ?? null;
+  return (
+    SEAT_IDS.find(
+      (id) => seats?.[id]?.kind === 'human' && seats[id]?.uid === uid && !seats[id]?.left,
+    ) ?? null
+  );
 }
 
 /** The first house-bot name not already at the table. */
@@ -310,11 +315,6 @@ export async function removeBot(ctx: NetContext, code: string, seat: SeatId): Pr
   const current = (await get(seatRef)).val() as DbSeat | null;
   if (current?.kind !== 'bot') return;
   await remove(seatRef);
-}
-
-/** Host only. Session 8 stub: marks the room as playing; Session 9 deals the cards. */
-export async function startGame(ctx: NetContext, code: string): Promise<void> {
-  await update(ref(ctx.db, roomPath(code, 'meta')), { status: 'playing' });
 }
 
 /** Sets meta/hostUid (host migration by the referee). */

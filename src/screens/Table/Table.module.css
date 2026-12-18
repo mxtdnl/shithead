@@ -208,3 +208,11 @@
   right: var(--space-2);
   z-index: var(--z-chrome);
 }
+
+/* Live tables: Leave, top left in the fire band, clear of the seats. */
+.leaveButton {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: var(--z-chrome);
+}

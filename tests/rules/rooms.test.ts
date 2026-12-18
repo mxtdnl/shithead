@@ -488,6 +488,24 @@ describe('game', () => {
     await assertSucceeds(set(ref(as('alice'), room('game')), game(1, 'alice', 'rearrange')));
   });
 
+  it('lets the host deal in one update: game, status, gameNumber and left seats', async () => {
+    const data = lobby('finished');
+    await seed({
+      ...data,
+      meta: { ...data.meta, gameNumber: 1 },
+      seats: { ...data.seats, s2: human('carol', 'Carol', { left: true, controller: 'bot' }) },
+      game: game(40, 'bob', 'finished'),
+    });
+    const deal = (uid: string) => ({
+      game: game(1, uid, 'rearrange'),
+      'meta/status': 'playing',
+      'meta/gameNumber': 2,
+      'seats/s2': null,
+    });
+    await assertFails(update(ref(as('bob'), room()), deal('bob')));
+    await assertSucceeds(update(ref(as('alice'), room()), deal('alice')));
+  });
+
   it('requires the game fields and cannot be deleted', async () => {
     await seed({ ...lobby('playing'), game: game(3, 'alice') });
     const partial: Record<string, unknown> = game(4, 'bob');
