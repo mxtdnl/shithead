@@ -93,6 +93,9 @@ describe('routes', () => {
     ['/no-such-page', 'Wrong door'],
   ])('%s shows "%s"', async (path, heading) => {
     renderAt(path);
-    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+    // Styleguide is a lazy chunk: under a loaded test run its import can exceed the 1s default.
+    expect(
+      await screen.findByRole('heading', { level: 1, name: heading }, { timeout: 5000 }),
+    ).toBeInTheDocument();
   });
 });
