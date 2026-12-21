@@ -52,3 +52,17 @@ export function serverNow(db: Database, localNow: number = Date.now()): number {
   watchServerTime(db);
   return localNow + (offsets.get(db) ?? 0);
 }
+
+/**
+ * Follows the client's connection to the database (.info/connected). Reports `true` once
+ * connected and `false` when an established connection drops; the SDK reconnects by itself,
+ * and `true` follows when it does. The initial "not yet connected" is not reported as a loss.
+ */
+export function watchConnection(db: Database, listener: (connected: boolean) => void): () => void {
+  let everConnected = false;
+  return onValue(ref(db, '.info/connected'), (snap) => {
+    const connected = snap.val() === true;
+    if (connected) everConnected = true;
+    if (everConnected) listener(connected);
+  });
+}

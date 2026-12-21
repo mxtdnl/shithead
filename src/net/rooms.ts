@@ -16,6 +16,7 @@ import {
   CODE_ALPHABET,
   MAX_SEATS,
   type DbMeta,
+  type DbPresenceMap,
   type DbSeat,
   type DbSeats,
 } from './types';
@@ -239,26 +240,36 @@ async function ensureMember(ctx: NetContext, code: string, seat: SeatId, current
 
 /**
  * Leaves the room. In the lobby (or between games) the seat is vacated; during a game it is
- * marked left and handed to a bot. A departing host hands the room to the next human;
- * the last human out clears the room away.
+ * marked left and handed to a bot. A departing host hands the room to the next human.
+ *
+ * Tidy-up: when the host leaves and no other human is present, the room is deleted. In the
+ * lobby or between games "present" means at the table now (presence online); during a game,
+ * any human still seated counts, because the game is theirs to come back to. Rooms abandoned
+ * any other way (everyone closes the tab) stay in the database: they are under 10 KB each.
  */
 export async function leaveRoom(ctx: NetContext, code: string): Promise<void> {
   const presenceRef = ref(ctx.db, roomPath(code, `presence/${ctx.uid}`));
   await onDisconnect(presenceRef).cancel();
-  const [metaSnap, seatsSnap] = await Promise.all([
+  const [metaSnap, seatsSnap, presenceSnap] = await Promise.all([
     get(ref(ctx.db, roomPath(code, 'meta'))),
     get(ref(ctx.db, roomPath(code, 'seats'))),
+    get(ref(ctx.db, roomPath(code, 'presence'))).catch(() => null),
   ]);
   const meta = metaSnap.val() as DbMeta | null;
   const seats = (seatsSnap.val() ?? {}) as DbSeats;
+  const presence = (presenceSnap?.val() ?? {}) as DbPresenceMap;
   if (!meta) return;
   const seat = seatOf(seats, ctx.uid);
   const others = SEAT_IDS.filter(
     (id) => id !== seat && seats[id]?.kind === 'human' && !seats[id]?.left,
   ).sort((a, b) => (seats[a]?.joinedAt ?? 0) - (seats[b]?.joinedAt ?? 0) || a.localeCompare(b));
   const isHost = meta.hostUid === ctx.uid;
+  const present =
+    meta.status === 'playing'
+      ? others
+      : others.filter((id) => presence[seats[id]?.uid ?? '']?.online === true);
 
-  if (others.length === 0 && isHost) {
+  if (isHost && present.length === 0) {
     await remove(ref(ctx.db, roomPath(code)));
     return;
   }
@@ -275,7 +286,8 @@ export async function leaveRoom(ctx: NetContext, code: string): Promise<void> {
       updates[`seats/${seat}`] = null;
     }
   }
-  const heir = others[0];
+  // The room passes to the longest-seated human who is here.
+  const heir = present[0];
   if (isHost && heir) updates['meta/hostUid'] = seats[heir]?.uid;
   await update(ref(ctx.db, roomPath(code)), updates);
 }

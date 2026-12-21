@@ -58,6 +58,9 @@ The decisions in `BUILD_PLAN.md` §2 are **locked**. Do not change them, or work
 | `npm run test:e2e` | Playwright (Chromium) in `e2e/`; starts the emulators and an emulator-mode `vite build && vite preview` |
 | `npm run sim` | Plays 10,000 seeded bot-only games and prints a summary (`-- --games N --seed S`) |
 | `npm run check` | lint + typecheck + unit tests |
+| `npm run size` | After `npm run build`: Home's initial JS (gzip) must stay under 250 KB, with no Firebase |
+| `npm run lighthouse` | After `npm run build`: Lighthouse mobile on Home and Practice (perf ≥ 85, a11y ≥ 95); uses `npx lighthouse@12` and Playwright's Chromium (`PW_CHROMIUM_PATH`) |
+| `npm run icons` | Regenerates `public/` icons from the hearth flame |
 | `npm run format` | Prettier |
 
 - `npm run check` **must pass before any PR**.
@@ -70,7 +73,7 @@ The decisions in `BUILD_PLAN.md` §2 are **locked**. Do not change them, or work
 - Chromium is preinstalled at `/opt/pw-browsers/chromium`. If Playwright cannot find a browser (its expected build differs from the preinstalled one), run with `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
 - **Never run `playwright install`** in a cloud session.
 - Playwright's webServer teardown can leave the database emulator (Java) and `vite preview` running; the next run then silently reuses a half-started emulator (sign-in fails, rooms never open) or a stale build. Before re-running e2e, stop them: `pkill -f firebase-database-emulator; pkill -f "vite preview"`.
-- Live-table e2e specs share their steps (new player, open a table, deal) through `e2e/room/helpers.ts`; reuse them rather than copying.
+- Live-table e2e specs share their steps (new player, open a table, deal) through `e2e/room/helpers.ts`; reuse them rather than copying. Steps that reach every other screen and state (static screens, practice rearrange/play, a finished dev table, axe checks) live in `e2e/screens/screens.ts`.
 - Run Playwright with `--trace off` (the config default) unless debugging a failure.
 - **Visual baselines** (`e2e/visual/*-snapshots/`) are recorded by CI's Chromium, not the cloud session's: the two builds rasterise text differently, so baselines recorded here fail in CI. After a deliberate visual change, add the label `update-visual-baselines` to the PR; `.github/workflows/visual-baselines.yml` re-records them and commits to the branch (then push a follow-up commit so CI runs). Locally, expect the visual tests to differ by a few per cent; don't commit locally recorded baselines.
 

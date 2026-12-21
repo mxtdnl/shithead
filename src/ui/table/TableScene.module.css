@@ -21,6 +21,21 @@
   grid-template-rows: var(--fire-band-height-phone) minmax(0, 1fr);
 }
 
+/*
+ * Short landscape screens (1024×768): a lower fire band and tighter gaps, so side seats
+ * keep clear of the seats above them and of the viewer's cards below.
+ */
+@media (max-height: 860px) {
+  .scene:not(.phone) {
+    grid-template-rows: var(--fire-band-height-short) minmax(0, 1fr);
+  }
+
+  .scene:not(.phone) .table {
+    row-gap: var(--space-2);
+    padding-block: var(--space-2);
+  }
+}
+
 /* ── The wall and the fire ─────────────────────────── */
 
 .band {
@@ -92,7 +107,8 @@
     'bottom bottom bottom';
   gap: var(--space-3) var(--space-4);
   min-height: 0;
-  padding: var(--space-4) var(--space-5) var(--space-4);
+  padding: var(--space-4) max(var(--space-5), env(safe-area-inset-right)) var(--space-4)
+    max(var(--space-5), env(safe-area-inset-left));
   background: var(--material-table);
   box-shadow: var(--shadow-inset-wood);
 }
@@ -116,7 +132,8 @@
     'centre'
     'bottom';
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3) var(--space-3);
+  padding: var(--space-2) max(var(--space-3), env(safe-area-inset-right)) var(--space-3)
+    max(var(--space-3), env(safe-area-inset-left));
 }
 
 /* ── Seats ─────────────────────────────────────────── */

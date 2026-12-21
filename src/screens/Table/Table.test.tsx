@@ -16,6 +16,18 @@ import { Table, type TableChat } from './Table';
 const seats = [{ name: 'Sam' }, { name: 'Alex' }];
 
 describe('Table', () => {
+  it('opens the House rules from the table menu without leaving the game', async () => {
+    const driver = new LocalDriver({ seats, seed: 11 });
+    render(<Table driver={driver} onLeave={() => {}} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'House rules' }));
+    const dialog = screen.getByRole('dialog', { name: 'House rules' });
+    expect(within(dialog).getByRole('heading', { name: 'The specials' })).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog', { name: 'House rules' })).not.toBeInTheDocument();
+    expect(screen.getAllByText('Set out your table cards').length).toBeGreaterThan(0);
+  });
+
   it('runs a game from rearrange to the first play', async () => {
     const driver = new LocalDriver({ seats, seed: 11, firstSeat: 0 });
     render(<Table driver={driver} onLeave={() => {}} />);

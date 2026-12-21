@@ -1,4 +1,4 @@
-import { ChevronDown, DoorOpen, MessageSquare, PanelRightOpen } from 'lucide-react';
+import { BookOpen, ChevronDown, DoorOpen, MessageSquare, PanelRightOpen } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   cardCounts,
@@ -53,6 +53,7 @@ import {
   toastFor,
 } from './copy';
 import { audio } from '../sound';
+import { RulesContent } from '../Rules/Rules';
 import { PlayArea } from './PlayArea';
 import styles from './Table.module.css';
 
@@ -142,6 +143,7 @@ function TableView({
     bp === 'desktop' ? chatExpanded : railOpen && (bp === 'tablet' || sheetTab === 'chat');
   const unread = useUnread(chat?.messages ?? null, chat?.myUid ?? '', chatVisible);
   const [leaving, setLeaving] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
   const [announcement, setAnnouncement] = useState({ text: '', n: 0 });
 
   // Motion cue from the change in state (state.last), derived during render.
@@ -331,6 +333,12 @@ function TableView({
             />
           )}
           <SoundToggle align="start" />
+          <IconButton
+            label="House rules"
+            icon={<BookOpen aria-hidden="true" strokeWidth={1.75} />}
+            aria-haspopup="dialog"
+            onClick={() => setRulesOpen(true)}
+          />
         </div>
         {bp === 'tablet' && (
           <button
@@ -407,6 +415,10 @@ function TableView({
           ]}
         />
       )}
+
+      <Drawer open={rulesOpen} title="House rules" onClose={() => setRulesOpen(false)}>
+        <RulesContent level={3} idPrefix="table-rules-" boxed />
+      </Drawer>
 
       <Modal
         open={leaving && !finished}

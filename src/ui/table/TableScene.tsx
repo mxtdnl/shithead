@@ -138,7 +138,13 @@ export function TableScene({
         </div>
       </div>
 
-      <div ref={layerRef} className={styles.motionLayer} data-motion-layer="" aria-hidden="true" />
+      <div
+        ref={layerRef}
+        className={styles.motionLayer}
+        data-motion-layer=""
+        aria-hidden="true"
+        inert
+      />
     </section>
   );
 }

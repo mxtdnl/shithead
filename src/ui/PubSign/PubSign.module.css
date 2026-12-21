@@ -19,7 +19,7 @@
   position: relative;
   max-width: 100%;
   margin-top: var(--space-6);
-  padding: var(--space-5) var(--space-6);
+  padding: var(--space-5) min(var(--space-6), 6vw);
   border: var(--space-1) solid var(--color-sign-bracket);
   border-radius: var(--radius-md);
   background: var(--texture-wood-grain), var(--color-sign-board);
@@ -49,7 +49,9 @@
 
 .wordmark {
   font-family: var(--font-display);
-  font-size: var(--font-size-display);
+  /* Never wider than the board, even at 200% text: the name is one word. */
+  font-size: min(var(--font-size-display), var(--wordmark-max-size));
+  white-space: nowrap;
   font-weight: var(--font-weight-black);
   font-variation-settings: var(--fraunces-wonk);
   line-height: var(--line-height-tight);

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { chooseFirstSeat, createRng, shitheads, type Rng } from '../../engine';
 import { BotRunner, LocalDriver, type LocalSeat } from '../../drivers';
 import { MAX_NAME, storedName, storeName } from '../../state';
-import { Button, TextInput } from '../../ui';
+import { Button, TextInput, useDocumentTitle } from '../../ui';
 import { Table } from '../Table/Table';
 import styles from './Practice.module.css';
 
@@ -71,6 +71,7 @@ declare global {
 export function Practice() {
   const [params] = useState(() => readPracticeParams(window.location.search));
   const [game, setGame] = useState<Game | null>(null);
+  useDocumentTitle('Practice');
 
   const start = (name: string, bots: number) => {
     storeName(name.trim());

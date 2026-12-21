@@ -1,9 +1,13 @@
 import { lazy, Suspense } from 'react';
 import type { RouteObject } from 'react-router';
-import { Home, Name, NotFound, Practice, Rules, Styleguide } from './screens';
+import { Home, Name, NotFound, Practice, Rules } from './screens';
 
 /* Firebase-backed screens load lazily so Home and Practice never pull in the SDK. */
 const Room = lazy(() => import('./screens/Room/Room').then((m) => ({ default: m.Room })));
+/* The styleguide is a reference page: kept out of everyone else's first download. */
+const Styleguide = lazy(() =>
+  import('./screens/Styleguide/Styleguide').then((m) => ({ default: m.Styleguide })),
+);
 const NewTable = lazy(() =>
   import('./screens/Room/NewTable').then((m) => ({ default: m.NewTable })),
 );
@@ -37,7 +41,14 @@ export const routes: RouteObject[] = [
     ),
   },
   { path: '/rules', element: <Rules /> },
-  { path: '/styleguide', element: <Styleguide /> },
+  {
+    path: '/styleguide',
+    element: (
+      <Suspense fallback={null}>
+        <Styleguide />
+      </Suspense>
+    ),
+  },
   ...(DevTable
     ? [
         {

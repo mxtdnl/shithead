@@ -32,6 +32,7 @@ import {
   TextInput,
   Toast,
   ToastProvider,
+  useDocumentTitle,
   UnreadBadge,
   useToast,
   WinnerSign,
@@ -876,6 +877,7 @@ function SceneSection() {
 }
 
 export function Styleguide() {
+  useDocumentTitle('Styleguide');
   return (
     <ToastProvider>
       <div className={styles.viewport}>

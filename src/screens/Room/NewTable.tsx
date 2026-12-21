@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { connect, createRoom } from '../../net';
+import { firebaseConfigured } from '../../net/config';
+import { NotConfigured } from './NotConfigured';
 import { storedName } from '../../state';
 import { Button, PlaceholderScreen } from '../../ui';
 
@@ -12,15 +14,18 @@ export function NewTable() {
   const [attempt, setAttempt] = useState(0);
   const started = useRef(-1);
 
+  const configured = firebaseConfigured();
+
   useEffect(() => {
-    if (!name || started.current === attempt) return;
+    if (!configured || !name || started.current === attempt) return;
     started.current = attempt;
     connect(name)
       .then((ctx) => createRoom(ctx))
       .then((code) => navigate(`/room/${code}`, { replace: true }))
       .catch(() => setFailed(true));
-  }, [name, attempt, navigate]);
+  }, [configured, name, attempt, navigate]);
 
+  if (!configured) return <NotConfigured />;
   if (!name) return <Navigate to="/name?next=%2Fnew" replace />;
 
   return (

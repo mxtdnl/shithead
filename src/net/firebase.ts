@@ -9,6 +9,7 @@ import {
 } from 'firebase/app';
 import { connectAuthEmulator, getAuth, type Auth } from 'firebase/auth';
 import { connectDatabaseEmulator, getDatabase, type Database } from 'firebase/database';
+import { FirebaseNotConfiguredError, missingFirebaseConfig } from './config';
 
 export const EMULATOR_PROJECT = 'demo-shithead';
 export const EMULATOR_HOST = '127.0.0.1';
@@ -53,9 +54,11 @@ export function firebaseOptions(env: Env): { options: FirebaseOptions; emulated:
 
 let instance: Firebase | null = null;
 
-/** The app's Firebase instance, created on first use. */
+/** The app's Firebase instance, created on first use. Throws when no project is configured. */
 export function getFirebase(): Firebase {
   if (instance) return instance;
+  const missing = missingFirebaseConfig(import.meta.env as Env);
+  if (missing.length > 0) throw new FirebaseNotConfiguredError(missing);
   const { options, emulated } = firebaseOptions(import.meta.env as Env);
   const app = getApps().length > 0 ? getApp() : initializeApp(options);
   const auth = getAuth(app);

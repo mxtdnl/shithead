@@ -13,7 +13,7 @@ Token values live in [`src/styles/tokens.css`](src/styles/tokens.css). This docu
 3. **Tactile.** Cards are card stock on wood; buttons are brass plaques; scores are chalk. Every surface is a material that could exist in a pub.
 4. **Calm, then a moment.** Idle motion is slow (fire flicker, nothing else). Motion is spent on game events: a play, a pickup, and above all a **burn**, when the pile is thrown into the fire.
 5. **State at a glance.** A player must always see, without reading: whose turn it is, what they must beat, which of their cards are playable, and how many cards everyone holds.
-6. **Generated, not imported.** Every card, texture, flame and sound is produced in code (SVG, CSS, canvas, Web Audio). No image or audio files are shipped, except fonts.
+6. **Generated, not imported.** Every card, texture, flame and sound is produced in code (SVG, CSS, canvas, Web Audio). No image or audio files are shipped, except fonts and the app icons in `public/`, which `scripts/generate-icons.mjs` renders from the hearth flame in the token colours (browsers and home screens need PNGs).
 
 ---
 
@@ -172,6 +172,16 @@ Semantic tokens added for Session 10 (chat and sound):
 | `--popover-width`, `--control-size`, `--badge-size` | 18rem, 1.25rem, 1.25rem | Sound popover, its switch boxes (inside 44px rows), the unread bubble |
 | `--z-popover` | 45 | Sound popover, above the chrome and below drawers |
 
+Semantic tokens added for Session 11 (hardening):
+
+| Token | Value | Use |
+|---|---|---|
+| `--color-banner-warning` / `--color-text-on-banner` | ember-400 / stout-900 | The connection-lost banner (7.44:1) |
+| `--z-banner` | 80 | The connection-lost banner, above toasts |
+| `--rules-width` | 48rem | The chalkboard on the Rules screen |
+| `--fire-band-height-short` | 12dvh | The fire band on tablet and desktop screens no taller than 860px (1024×768), so side seats clear the seats above and the viewer's cards below |
+| `--wordmark-max-size` | 13vw | Caps the wordmark so "Shithead" stays on one line on narrow screens and at 200% text |
+
 ---
 
 ## 4. Typography
@@ -317,6 +327,7 @@ All components consume semantic tokens and expose no colour props.
 | `Toast` | Parchment slip | Top-centre on desktop, below fireplace on phones; 4s; never the sole carrier of game-critical info. |
 | `Modal` | Parchment card in oak frame | Focus-trapped; Escape closes when dismissible; `--shadow-modal`, `--radius-lg`. |
 | `WinnerSign` | Hanging pub sign | Swings in (rotate −6° → 0 with `--ease-settle`): "{Name} wins!" Under it, on chalk: "Shithead: {Name} ({n} cards)". Buttons: **Rematch** (host), **Leave**. |
+| `ConnectionBanner` | Ember strip | Across the top, below the notch, while the database connection is down: "Lost the connection. Trying again…" (stout-900 on ember-400). An assertive live region; clears itself when the connection returns. Live tables only. |
 | `SoundToggle` | Brass icon button | Opens popover: master ("Sound", the mute), effects, ambience ("Fire and room"), each a switch + slider. Shows a crossed speaker when muted. Escape or a click outside closes it. Top left on the table (beside Leave), top right on Home. |
 | `Drawer` / `BottomSheet` | Oak panel | Tablet drawer from the right; phone bottom sheet with tabs (Scores, Chat). Drag handle and close button. |
 
@@ -396,6 +407,14 @@ Warm, wry, brief — the tone of a good landlord. British English. The game's na
 | Most cards | "Shithead: {Name}" |
 | Empty lobby | "Pull up a chair — share the code below" |
 | Error (network) | "Lost the connection. Trying again…" |
+| Room not found | "Wrong table" — "There’s no table with that code. Check the letters and try again." |
+| Table full | "Table’s full" — "Five’s the limit at this table. Try again when a chair comes free." |
+| Game in progress | "Game in progress" — "There’s a game on at that table. Pull up a chair between rounds." |
+| Bad room code | "Room codes are four letters, like KTRB." |
+| Missing name | "The landlord needs a name for the slate." |
+| 404 | "Wrong door" — "There’s no table here." |
+| No Firebase project | "The pub’s not open yet" — "Live tables need a Firebase project, and this copy of the game hasn’t been given one. The house bots are always up for a game, though." |
+| Page titles | "{Page} · Shithead" ("House rules · Shithead", "Table KTRB · Shithead"); Home is just "Shithead" |
 
 Chat banter presets: "Cheers!", "Your round", "Nice burn", "Ouch", "Last orders!", "Don't be the shithead", "Well played", "Hurry up, the fire's dying".
 
@@ -411,7 +430,11 @@ Target: **WCAG 2.2 AA**.
 - **Screen readers:** cards are buttons with labels such as "Nine of hearts, playable" or "Face-down card 2 of 3". A polite live region announces each move: "Sam played two nines", "Into the fire", "Alex picked up 7 cards", "Your round. Beat nine."
 - **Colour independence:** suit symbols always shown; turn shown by glow **and** pointer **and** text; presence by dot **and** label.
 - **Motion:** honour `prefers-reduced-motion` (§11). Provide no flashing above 3 Hz; the fire flicker is a slow luminance change, not a flash.
-- **Zoom:** layout survives 200% text zoom; at 400% zoom (320 CSS px) the phone layout applies.
+- **Zoom:** layout survives 200% text zoom; at 400% zoom (320 CSS px) the phone layout applies. Centred panel screens use a `minmax(0, 1fr)` grid column so large text wraps instead of widening the page.
+- **Page titles:** every route sets `document.title` with `useDocumentTitle` (`src/ui/meta/`).
+- **Rules:** `/rules` retells README "House rules" on a chalkboard, one section per README heading (a unit test keeps them in step); the table's menu opens the same copy in a drawer.
+- **Safe areas:** screens pad with `max(<space token>, env(safe-area-inset-*))` on every edge, so nothing sits under the notch or the home bar (`viewport-fit=cover` is set).
+- **Checks:** `e2e/a11y/` runs axe on every screen and state, a keyboard-only practice game, the live-region wording and the zoom layouts; `e2e/responsive/` screenshots every screen at 375×812, 768×1024, 1024×768 and 1440×900.
 - **Touch:** targets ≥ 44px; no hover-only affordances.
 
 ---

@@ -3,7 +3,8 @@
 // Home needs live in ./types and ./roles, which import no Firebase.
 export { ensurePlayer, type Player } from './auth';
 export { firebaseOptions, getFirebase, type Firebase } from './firebase';
-export { serverNow, trackPresence, watchServerTime } from './presence';
+export * from './config';
+export { serverNow, trackPresence, watchConnection, watchServerTime } from './presence';
 export * from './roles';
 export {
   addBot,
