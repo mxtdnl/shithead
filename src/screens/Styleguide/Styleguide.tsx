@@ -209,10 +209,9 @@ function TypeSection() {
   return (
     <Section id="type">
       <div className={styles.typeFamilies}>
-        <p className={styles.displaySample}>Fraunces — display</p>
-        <p className={styles.uiSample}>Source Sans 3 — interface and body copy</p>
+        <p className={styles.displaySample}>Alfa Slab One — display</p>
+        <p className={styles.uiSample}>Work Sans — interface and body copy</p>
         <p className={styles.chalkSample}>Caveat — chalk scores</p>
-        <p className={styles.indexSample}>10 J Q K A — card index, crisp</p>
       </div>
       <ul className={styles.scale}>
         {TYPE_SCALE.map(([token, size]) => (
@@ -437,12 +436,14 @@ function CardsSection() {
 /* ── Buttons and inputs ─────────────────────────── */
 
 function ButtonsSection() {
-  const variants = ['primary', 'secondary', 'danger', 'ghost'] as const;
+  const variants = ['primary', 'secondary', 'danger', 'ghost', 'ember', 'paper'] as const;
   const labels = {
     primary: 'Start a table',
     secondary: 'Join a table',
     danger: 'Leave room',
     ghost: 'House rules',
+    ember: 'Start a table',
+    paper: 'Practice',
   };
   return (
     <Section id="buttons">

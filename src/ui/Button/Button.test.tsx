@@ -11,7 +11,7 @@ describe('Button', () => {
     expect(button).toHaveClass('primary');
   });
 
-  it.each(['primary', 'secondary', 'danger', 'ghost'] as const)(
+  it.each(['primary', 'secondary', 'danger', 'ghost', 'ember', 'paper'] as const)(
     'renders the %s variant',
     (variant) => {
       render(<Button variant={variant}>Go</Button>);

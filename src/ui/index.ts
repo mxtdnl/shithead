@@ -9,6 +9,7 @@ export { Chalkboard, type ChalkboardProps, type ScoreRow } from './Chalkboard/Ch
 export { BottomSheet, type BottomSheetProps, type SheetTab } from './Drawer/BottomSheet';
 export { Drawer } from './Drawer/Drawer';
 export { IconButton, type IconButtonProps } from './IconButton/IconButton';
+export { MatSign, type MatSignProps } from './MatSign/MatSign';
 export { Modal, type ModalProps } from './Modal/Modal';
 export { PileStatus } from './PileStatus/PileStatus';
 export { pileStatusText, RANK_WORDS } from './PileStatus/pileStatusText';

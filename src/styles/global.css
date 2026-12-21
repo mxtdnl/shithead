@@ -29,6 +29,8 @@ body {
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
+  /* Alfa Slab One has one weight: never fake a bolder one. */
+  font-synthesis-weight: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -85,7 +87,6 @@ h4,
 h5,
 h6 {
   font-family: var(--font-display);
-  font-variation-settings: var(--fraunces-soft);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-tight);
   text-wrap: balance;

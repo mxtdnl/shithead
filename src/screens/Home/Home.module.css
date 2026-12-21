@@ -1,3 +1,4 @@
+/* Home: the wordmark on a beer mat, set on the oak table by the fire. */
 .page {
   position: relative;
   display: flex;
@@ -6,32 +7,37 @@
   gap: var(--space-6);
   min-height: 100vh;
   min-height: 100dvh;
-  padding: max(var(--space-7), env(safe-area-inset-top))
-    max(var(--space-4), env(safe-area-inset-right)) max(var(--space-7), env(safe-area-inset-bottom))
-    max(var(--space-4), env(safe-area-inset-left));
+  padding: max(var(--space-8), env(safe-area-inset-top))
+    max(var(--space-5), env(safe-area-inset-right)) max(var(--space-5), env(safe-area-inset-bottom))
+    max(var(--space-5), env(safe-area-inset-left));
+  background: var(--material-table);
 }
 
-.sign {
-  width: 100%;
-}
-
-.tagline {
-  color: var(--color-text-on-wood-muted);
-  font-size: var(--font-size-lg);
-  text-align: center;
+.mat {
+  margin-top: auto;
 }
 
 .actions {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  width: min(100%, 20rem);
+  width: min(100%, 22rem);
+  margin-bottom: auto;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--home-pair-min), 1fr));
+  gap: var(--space-3);
 }
 
 .join {
   display: flex;
   align-items: flex-end;
   gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-chip-on-wood);
 }
 
 .codeField {
@@ -44,17 +50,10 @@
   text-transform: uppercase;
 }
 
-.name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1) var(--space-3);
-  color: var(--color-text-on-wood-muted);
-}
-
-.name strong {
-  color: var(--color-text-on-wood);
+/* Dark chip so links and small text stay legible over the plank seams. */
+.chip {
+  border-radius: var(--radius-md);
+  background: var(--color-chip-on-wood);
 }
 
 .rules {
@@ -63,10 +62,19 @@
   justify-content: center;
   align-self: center;
   min-height: var(--hit-min);
-  padding-inline: var(--space-3);
-  border-radius: var(--radius-sm);
+  padding-inline: var(--space-4);
   color: var(--color-text-on-wood-accent);
   font-weight: var(--font-weight-semibold);
+}
+
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 var(--space-3);
+  padding-inline: var(--space-4);
+  color: var(--color-text-on-wood);
 }
 
 .change {

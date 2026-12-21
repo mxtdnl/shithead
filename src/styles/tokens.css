@@ -126,6 +126,12 @@
   --color-action-danger: var(--claret-600);           /* text parchment-50 on it: 6.84:1 */
   --color-action-danger-hover: var(--claret-500);     /* parchment-50 on it: 4.95:1 (18px semibold label) */
   --color-text-on-danger: var(--parchment-50);        /* 6.84:1 on claret-600 */
+  --color-action-ember: var(--ember-400);             /* Home's lead action; stout-900 label 7.44:1 */
+  --color-action-ember-hover: var(--ember-300);       /* stout-900 label 10.20:1 */
+  --color-action-paper: var(--parchment-200);         /* beer-mat card buttons; stout-900 label 14.22:1 */
+  --color-action-paper-hover: var(--parchment-100);   /* stout-900 label 16.11:1 */
+  --color-ember-highlight: var(--ember-200);          /* 1px top highlight on ember buttons */
+  --color-chip-on-wood: rgb(12 7 4 / 0.6);            /* dark chip behind links on planks: parchment-100 13.14:1, brass-400 7.29:1 over oak-600 */
   --color-brass-highlight: rgb(241 226 184 / 0.7);    /* 1px top highlight on brass */
   --color-oak-highlight: var(--oak-400);              /* 1px top highlight on oak buttons */
   --color-brass-screw: var(--brass-600);              /* screw dots at the ends of wide plaques */
@@ -160,6 +166,9 @@
   /* Table objects */
   --color-beer-mat: var(--parchment-200);
   --color-beer-mat-ring: var(--claret-700);          /* rim and lettering: 7.70:1 on parchment-200 */
+  --color-mat-wordmark: var(--claret-700);           /* "Shithead" on the Home beer mat: 7.70:1 on parchment-200 */
+  --color-text-on-mat: var(--stout-900);             /* rim lettering on the Home mat: 14.22:1 on parchment-200 */
+  --color-mat-flame: var(--ember-500);               /* decorative flame above the wordmark */
 
   /* Seats and turn */
   --color-text-turn: var(--ember-400);               /* "{Name}'s round" on wood: 5.80:1 on oak-800 */
@@ -259,8 +268,8 @@
   /* ───────────────────────── 4. SCALES ───────────────────────── */
 
   /* Typography */
-  --font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
-  --font-ui: 'Source Sans 3 Variable', 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Alfa Slab One', Rockwell, 'Roboto Slab', Georgia, serif;   /* one weight (400) only */
+  --font-ui: 'Work Sans Variable', 'Work Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-chalk: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
 
   --font-size-xs: 0.75rem;                                       /* 12px — metadata only */
@@ -285,11 +294,7 @@
   --line-height-body: 1.5;
 
   --letter-spacing-caps: 0.08em;
-
-  /* Fraunces variation presets */
-  --fraunces-soft: 'SOFT' 100, 'WONK' 0;      /* warm, rounded — headings */
-  --fraunces-wonk: 'SOFT' 50, 'WONK' 1;       /* characterful — wordmark only */
-  --fraunces-crisp: 'SOFT' 0, 'WONK' 0;       /* card indices */
+  --letter-spacing-rim: 0.24em;   /* capitals set round the Home beer mat */
 
   /* Spacing (4px base) */
   --space-0: 0;
@@ -339,6 +344,11 @@
   --card-lift-selected: -12px;
   --beer-mat-ratio: 1.9;                        /* beer mat diameter in pile-card widths */
   --beer-mat-size: calc(var(--card-w-pile) * var(--beer-mat-ratio));
+  --home-mat-size: min(19rem, 78vw);            /* the beer mat carrying the wordmark on Home */
+  --home-mat-wordmark-size: calc(var(--home-mat-size) * 0.16); /* keeps "Shithead" inside the mat's inner ring */
+  --home-mat-flame-size: calc(var(--home-mat-wordmark-size) * 0.7);
+  --home-mat-tilt: -6deg;
+  --home-pair-min: 9rem;        /* Join and Practice sit side by side until a button would be narrower */
 
   /* Table scene (DESIGN_STYLE.md §2.1, §8.5). Card sizes are also capped by height so the scene fits one screen. */
   --fire-band-height: 18dvh;

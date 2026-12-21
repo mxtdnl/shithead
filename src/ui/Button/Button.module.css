@@ -82,6 +82,33 @@
   background: var(--color-action-danger-hover);
 }
 
+/* Ember — Home's lead action, lit by the fire */
+.ember {
+  background: var(--color-action-ember);
+  color: var(--color-text-on-ember);
+  font-weight: var(--font-weight-bold);
+  box-shadow:
+    inset 0 var(--border-hairline) 0 var(--color-ember-highlight),
+    var(--shadow-card);
+}
+
+.ember:hover:not(:disabled),
+.ember.hover {
+  background: var(--color-action-ember-hover);
+}
+
+/* Paper — beer-mat card, for the actions beside the ember button on Home */
+.paper {
+  background: var(--color-action-paper);
+  color: var(--color-text-on-paper);
+  font-weight: var(--font-weight-bold);
+}
+
+.paper:hover:not(:disabled),
+.paper.hover {
+  background: var(--color-action-paper-hover);
+}
+
 /* Ghost — tertiary actions on wood */
 .ghost {
   min-height: var(--hit-min);

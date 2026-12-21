@@ -1,5 +1,5 @@
-import '@fontsource-variable/fraunces/full.css';
-import '@fontsource-variable/source-sans-3';
+import '@fontsource/alfa-slab-one/400.css';
+import '@fontsource-variable/work-sans';
 import '@fontsource/caveat/400.css';
 import '@fontsource/caveat/700.css';
 import './styles/tokens.css';

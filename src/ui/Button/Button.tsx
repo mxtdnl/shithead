@@ -2,7 +2,7 @@ import { LoaderCircle } from 'lucide-react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import styles from './Button.module.css';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
+export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'ember' | 'paper';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -15,7 +15,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   appearance?: 'hover' | 'pressed';
 }
 
-/** Brass, oak, claret or ghost button (DESIGN_STYLE.md §9). */
+/** Brass, oak, claret, ghost, ember or paper button (DESIGN_STYLE.md §9). */
 export function Button({
   variant = 'primary',
   loading = false,
