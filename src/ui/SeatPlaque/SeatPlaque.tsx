@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import type { Card as CardCode } from '../../engine';
-import { Card } from '../cards';
+import { Card, CardBack } from '../cards';
 import styles from './SeatPlaque.module.css';
 
 export type Presence = 'online' | 'away' | 'takeover';
@@ -41,6 +42,29 @@ export function presenceLabel(presence: Presence, name: string): string {
 
 function plural(n: number, word: string) {
   return `${n} ${word}${n === 1 ? '' : 's'}`;
+}
+
+/** Most hand cards drawn in the fan; past this the count says the rest. */
+export const HAND_FAN_MAX = 10;
+/** A narrower fan for the phone's opponents' row. */
+export const HAND_FAN_MAX_COMPACT = 6;
+
+/** The opponent's hand as a small fan of card backs, one per card up to a cap. */
+function HandFan({ count, max }: { count: number; max: number }) {
+  const shown = Math.min(count, max);
+  const mid = (shown - 1) / 2;
+  return (
+    <div className={styles.hand} data-zone="hand" data-count={count} aria-hidden="true">
+      {Array.from({ length: shown }, (_, i) => (
+        <CardBack
+          key={i}
+          className={styles.handCard}
+          style={{ '--fan-i': i - mid } as CSSProperties}
+        />
+      ))}
+      {count > max && <span className={styles.handMore}>{`+${count - max}`}</span>}
+    </div>
+  );
 }
 
 function AwayTimer({ secondsLeft, total }: { secondsLeft: number; total: number }) {
@@ -126,6 +150,7 @@ export function SeatPlaque({
           <span className="visually-hidden">{`${plural(handCount, 'card')} in hand, ${downCount} face down`}</span>
         </span>
       </div>
+      <HandFan count={handCount} max={compact ? HAND_FAN_MAX_COMPACT : HAND_FAN_MAX} />
       <ul className={styles.upcards} aria-label="Upcards" data-zone="up">
         {upcards.map((card) => (
           <li key={card}>

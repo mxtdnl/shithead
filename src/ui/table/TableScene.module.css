@@ -297,7 +297,11 @@
 
 /* A 3 does not count: see-through, with a dashed outline. */
 .pileCards > .three {
-  opacity: var(--opacity-pile-three);
+  transform: translate(
+      calc(var(--scatter-x) * var(--pile-scatter-offset) + var(--pile-three-offset)),
+      calc(var(--scatter-y) * var(--pile-scatter-offset))
+    )
+    rotate(calc(var(--scatter-r) * var(--pile-scatter-rotate) + var(--pile-three-rotate)));
   outline: var(--border-rule) dashed var(--color-pile-three-outline);
   outline-offset: var(--border-hairline);
 }

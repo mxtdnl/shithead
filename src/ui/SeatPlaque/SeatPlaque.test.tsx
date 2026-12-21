@@ -21,6 +21,22 @@ describe('SeatPlaque', () => {
     expect(within(upcards).getByRole('img', { name: 'King of spades' })).toBeInTheDocument();
   });
 
+  it('draws the hand as a fan of backs, capped with a remainder', () => {
+    const { container, rerender } = render(
+      <SeatPlaque name="Sam" presence="online" handCount={4} downCount={3} upcards={[]} />,
+    );
+    const fan = () => container.querySelector('[data-zone="hand"]') as HTMLElement;
+    expect(fan().querySelectorAll(':scope > svg')).toHaveLength(4);
+    rerender(<SeatPlaque name="Sam" presence="online" handCount={14} downCount={3} upcards={[]} />);
+    expect(fan().querySelectorAll(':scope > svg')).toHaveLength(10);
+    expect(fan()).toHaveTextContent('+4');
+    rerender(
+      <SeatPlaque name="Sam" presence="online" compact handCount={14} downCount={3} upcards={[]} />,
+    );
+    expect(fan().querySelectorAll(':scope > svg')).toHaveLength(6);
+    expect(fan()).toHaveTextContent('+8');
+  });
+
   it('marks the active turn with text as well as the glow', () => {
     render(
       <SeatPlaque name="Alex" presence="online" isTurn handCount={1} downCount={0} upcards={[]} />,

@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type CSSProperties } from 'react';
 import { HearthFlameIcon } from '../icons';
 import styles from './CardBack.module.css';
 import type { CardSize } from './CardFace';
@@ -7,6 +7,7 @@ import { CARD_H, CARD_RADIUS, CARD_W } from './geometry';
 export interface CardBackProps {
   size?: CardSize;
   className?: string;
+  style?: CSSProperties;
 }
 
 /** Inner border: 4% of the card width (DESIGN_STYLE.md §8.2). */
@@ -16,7 +17,7 @@ const INSET = CARD_W * 0.04;
  * Racing-green back with a brass diamond lattice and a hearth-flame medallion
  * (DESIGN_STYLE.md §8.2). Used for the stock, downcards and hidden hands.
  */
-export function CardBack({ size, className }: CardBackProps) {
+export function CardBack({ size, className, style }: CardBackProps) {
   // useId may contain characters that are awkward inside url(#…).
   const patternId = `lattice-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const classes = [styles.back, size ? styles[size] : '', className ?? '']
@@ -27,6 +28,7 @@ export function CardBack({ size, className }: CardBackProps) {
   return (
     <svg
       className={classes}
+      style={style}
       viewBox={`0 0 ${CARD_W} ${CARD_H}`}
       aria-hidden="true"
       focusable="false"

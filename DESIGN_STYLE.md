@@ -293,7 +293,7 @@ Hand cards overlap with `margin-inline-start: var(--card-fan-overlap)` (a `--car
 ### 8.5 The wastepile
 
 - Shows the top 4 cards, each offset and rotated by a stable pseudo-random amount (±6°, seeded from the card id) so the pile looks thrown, not stacked.
-- A 3 on top is drawn at 85% opacity with a dashed parchment outline: "this card does not count".
+- A 3 is thrown askew — turned a further 22deg and shifted aside by 38% of its width — with a dashed parchment outline, so the card it sits on stays readable: "this card does not count".
 - **Pile-status plaque** (brass, under the beer mat) states the rule in words, always:
   - "Anything goes" — empty pile, or only 3s / a 2 as the effective top
   - "Beat 9" — normal
@@ -301,7 +301,7 @@ Hand cards overlap with `margin-inline-start: var(--card-fan-overlap)` (a `--car
   - When one or more 3s hide the effective card, append "(under the 3)": "Beat 9 (under the 3)", "7 or lower (under the 3)"
 - Burned-card count shown as a small ember-glow counter beside the fireplace: "12 in the fire".
 - Stock shows a squared deck with depth proportional to cards remaining (one layer per 8 cards, up to 6, offset by `--stock-depth-step`) and a count, "34 in the stock"; when empty it reads "Last orders — stock's dry".
-- **Implementation:** `pileScatter(card)` (`src/ui/table/pileScatter.ts`) hashes the card code to three values in [−1, 1]; CSS multiplies them by `--pile-scatter-rotate` (6deg) and `--pile-scatter-offset`. A 3 uses `--opacity-pile-three` and `--color-pile-three-outline`. The beer mat is `--beer-mat-ratio` (1.9) pile-card widths across.
+- **Implementation:** `pileScatter(card)` (`src/ui/table/pileScatter.ts`) hashes the card code to three values in [−1, 1]; CSS multiplies them by `--pile-scatter-rotate` (6deg) and `--pile-scatter-offset`. A 3 adds `--pile-three-rotate` and `--pile-three-offset` to its scatter and uses `--color-pile-three-outline`. The beer mat is `--beer-mat-ratio` (1.9) pile-card widths across.
 
 ---
 
@@ -318,7 +318,7 @@ All components consume semantic tokens and expose no colour props.
 | `IconButton` | Brass disc | 44px circle; `aria-label` required. Icons from `lucide-react`, 1.75 stroke. |
 | `TextInput` | Parchment | Stout-900 text, 2px stout-700 bottom rule ("ink line"), focus ring. Labels always visible above, never placeholder-only. |
 | `RoomCode` | Chalkboard | 4 letters, Source Sans 3 Bold, chalk-yellow, letter-spaced; Copy-link icon button. |
-| `SeatPlaque` | Brass on oak | Name (Fraunces 600), presence dot + label, counts: hand n / down n; miniature upcards. Active turn: `--glow-turn` and an ember pointer chevron towards the table centre. Bot: brass "Bot" badge. Disconnected: dimmed with "Stepped outside" and a 60s ring timer; on takeover: "The landlord's playing for {Name}". |
+| `SeatPlaque` | Brass on oak | Name (Fraunces 600), presence dot + label, counts: hand n / down n; the hand as a fan of miniature card backs, one per card (`--seat-hand-card-ratio` of an opponent card, `--seat-hand-fan-step` between cards, `--seat-hand-fan-overlap` hidden), capped at 10 (6 on the phone) with "+n" for the rest; miniature upcards. Active turn: `--glow-turn` and an ember pointer chevron towards the table centre. Bot: brass "Bot" badge. Disconnected: dimmed with "Stepped outside" and a 60s ring timer; on takeover: "The landlord's playing for {Name}". |
 | `PileStatus` | Brass plaque | Copy per §8.5. `aria-live="polite"`. |
 | `ActionBar` | Oak shelf | **Play** (primary; disabled until a legal selection) and **Pick up** (secondary; disabled when the pile is empty). Shows the selection summary: "Play 2 × 9". |
 | `RearrangeTray` | Recessed oak (`--shadow-inset-wood`) | Hand and upcards side by side; tap a hand card then an upcard to swap; drag on pointer devices. **Ready** button; list of who is ready. |
