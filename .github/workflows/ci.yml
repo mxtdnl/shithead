@@ -68,6 +68,15 @@ jobs:
       - name: End-to-end tests
         run: npm run test:e2e
 
+      - name: Upload responsive screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: responsive-screenshots
+          path: test-results/responsive-*/*.png
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v7
