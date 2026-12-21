@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { normaliseCode } from '../../net/types';
 import { storedName } from '../../state';
-import { Button, PubSign, SoundToggle, TextInput, useDocumentTitle } from '../../ui';
+import { Button, MatSign, SoundToggle, TextInput, useDocumentTitle } from '../../ui';
 import styles from './Home.module.css';
 
 /** Where to go next, via the Name screen if no name is stored yet. */
@@ -31,25 +31,26 @@ export function Home() {
   return (
     <main className={styles.page}>
       <SoundToggle className={styles.sound} />
-      <header className={styles.sign}>
-        <PubSign />
-      </header>
-
-      <p className={styles.tagline}>The card game, played by the fire.</p>
+      <MatSign className={styles.mat} />
 
       <nav className={styles.actions} aria-label="Main menu">
-        <Button fullWidth onClick={() => navigate(withName('/new', name))}>
+        <Button variant="ember" fullWidth onClick={() => navigate(withName('/new', name))}>
           Start a table
         </Button>
-        <Button
-          variant="secondary"
-          fullWidth
-          aria-expanded={joining}
-          aria-controls="join-form"
-          onClick={() => setJoining((open) => !open)}
-        >
-          Join a table
-        </Button>
+        <div className={styles.pair}>
+          <Button
+            variant="paper"
+            fullWidth
+            aria-expanded={joining}
+            aria-controls="join-form"
+            onClick={() => setJoining((open) => !open)}
+          >
+            Join a table
+          </Button>
+          <Button variant="paper" fullWidth onClick={() => navigate('/practice')}>
+            Practice
+          </Button>
+        </div>
         {joining && (
           <form id="join-form" className={styles.join} onSubmit={join} noValidate>
             <TextInput
@@ -69,19 +70,18 @@ export function Home() {
                 setError(undefined);
               }}
             />
-            <Button type="submit">Join</Button>
+            <Button type="submit" variant="ember">
+              Join
+            </Button>
           </form>
         )}
-        <Button variant="secondary" fullWidth onClick={() => navigate('/practice')}>
-          Practice
-        </Button>
-        <Link className={styles.rules} to="/rules">
+        <Link className={`${styles.chip} ${styles.rules}`} to="/rules">
           House rules
         </Link>
       </nav>
 
       {name && (
-        <p className={styles.name}>
+        <p className={`${styles.chip} ${styles.name}`}>
           <span>
             Drinking as <strong>{name}</strong>
           </span>

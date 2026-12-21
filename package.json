@@ -29,8 +29,8 @@
     "lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/fraunces": "^5.3.2",
-    "@fontsource-variable/source-sans-3": "^5.3.2",
+    "@fontsource-variable/work-sans": "^5.3.1",
+    "@fontsource/alfa-slab-one": "^5.3.1",
     "@fontsource/caveat": "^5.3.1",
     "firebase": "^13.5.1",
     "lucide-react": "^1.94.0",
@@ -43,6 +43,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.39.5",
     "@firebase/rules-unit-testing": "^6.0.0",
+    "@fontsource-variable/fraunces": "^5.3.2",
     "@playwright/test": "^1.66.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",

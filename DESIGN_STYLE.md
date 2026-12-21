@@ -134,6 +134,11 @@ Semantic tokens added for the Session 4 components. Use these, not the primitive
 | `--color-card-power-mark` | stout-600 | Power glyphs under the index (7.72:1 on the card face) |
 | `--color-court-frame-red` / `-black` | claret-700 / stout-800 | Double rule around court cards |
 | `--color-beer-mat` / `--color-beer-mat-ring` | parchment-200 / claret-700 | Beer mat disc; rim and lettering |
+| `--color-mat-wordmark` / `--color-text-on-mat` / `--color-mat-flame` | claret-700 / stout-900 / ember-500 | Home beer mat: "Shithead" (7.70:1), rim lettering (14.22:1), decorative flame |
+| `--color-action-ember` / `--color-action-ember-hover` | ember-400 / ember-300 | Ember button; stout-900 label 7.44:1 / 10.20:1 |
+| `--color-action-paper` / `--color-action-paper-hover` | parchment-200 / parchment-100 | Paper button; stout-900 label 14.22:1 / 16.11:1 |
+| `--color-ember-highlight` | ember-200 | 1px top highlight on ember buttons |
+| `--color-chip-on-wood` | oak-950 at 60% | Dark chip behind links and short text on the planks (Home): parchment-100 13.14:1, brass-400 7.29:1 over oak-600 |
 | `--color-text-turn` | ember-400 | "{Name}'s round" on a seat plaque (5.80:1 on oak-800) |
 | `--color-text-on-chalk-shithead` | chalk-pink | Shithead count and line in chalk (8.17:1) |
 | `--color-text-on-danger` | parchment-50 | Danger button label |
@@ -180,7 +185,11 @@ Semantic tokens added for Session 11 (hardening):
 | `--z-banner` | 80 | The connection-lost banner, above toasts |
 | `--rules-width` | 48rem | The chalkboard on the Rules screen |
 | `--fire-band-height-short` | 12dvh | The fire band on tablet and desktop screens no taller than 860px (1024×768), so side seats clear the seats above and the viewer's cards below |
-| `--wordmark-max-size` | 13vw | Caps the wordmark so "Shithead" stays on one line on narrow screens and at 200% text |
+| `--wordmark-max-size` | 13vw | Caps the pub-sign wordmark so "Shithead" stays on one line on narrow screens and at 200% text |
+| `--home-mat-size` | min(19rem, 78vw) | The Home beer mat; `--home-mat-wordmark-size` (0.16 of it) and `--home-mat-flame-size` (0.7 of that) scale with it, so the wordmark never leaves the inner ring |
+| `--home-mat-tilt` | −6deg | The Home beer mat's rotation |
+| `--home-pair-min` | 9rem | Join and Practice sit side by side on Home until either would be narrower than this |
+| `--letter-spacing-rim` | 0.24em | Capitals set round the Home beer mat |
 
 ---
 
@@ -188,20 +197,22 @@ Semantic tokens added for Session 11 (hardening):
 
 | Role | Family (token) | Package | Usage |
 |---|---|---|---|
-| Display | Fraunces (`--font-display`) | `@fontsource-variable/fraunces/full.css` | Wordmark, headings, card indices, winner banner |
-| UI | Source Sans 3 (`--font-ui`) | `@fontsource-variable/source-sans-3` | All body copy, buttons, labels, chat, room code |
+| Display | Alfa Slab One (`--font-display`) | `@fontsource/alfa-slab-one` (400) | Wordmark, headings, winner banner, seat names |
+| UI | Work Sans (`--font-ui`) | `@fontsource-variable/work-sans` | All body copy, buttons, labels, chat, room code, beer-mat rim lettering |
 | Chalk | Caveat (`--font-chalk`) | `@fontsource/caveat` (400, 700) | Chalkboard scores and headings only |
 
-Fraunces `full.css` exposes the `opsz`, `wght`, `SOFT` and `WONK` axes. Presets: `--fraunces-soft` (headings), `--fraunces-wonk` (wordmark only), `--fraunces-crisp` (card indices). Apply with `font-variation-settings`.
+Alfa Slab One has a single weight, so `body` sets `font-synthesis-weight: none`: a heading asking for 600 or 900 gets the one real weight, never a faked bolder one. Card indices and court letters are not set in either family: they are Fraunces 700 outlines baked into `src/ui/cards/glyphs.ts` (§8.1), so Fraunces stays a dev dependency for `scripts/generate-card-glyphs.mjs` only and ships no font file.
 
 Scale: `--font-size-xs` (12px) to `--font-size-display` (44–80px, fluid), plus `--font-size-chalk` (20px, fixed) for chalkboard tables, which must fit the 320px rail. Rules:
 - Body text is never below 16px (`--font-size-md`). 12–14px is for metadata only (timestamps, counts beside icons).
-- Caveat only at ≥ 20px and only for short, non-critical text. The **room code** uses Source Sans 3 Bold, uppercase, `--letter-spacing-caps`, in `--color-text-on-chalk-highlight`, because it must be read aloud and typed exactly.
-- Headings: Fraunces 600–700, `--fraunces-soft`, `--line-height-tight`.
+- Caveat only at ≥ 20px and only for short, non-critical text. The **room code** uses Work Sans Bold, uppercase, `--letter-spacing-caps`, in `--color-text-on-chalk-highlight`, because it must be read aloud and typed exactly.
+- Headings: Alfa Slab One, `--line-height-tight`.
 - Text carved into wood uses `--shadow-carved-text`; text engraved on brass uses `--shadow-engraved-text`.
 - British English throughout.
 
-**Wordmark:** "Shithead" in Fraunces 900, `--fraunces-wonk`, `--font-size-display`, brass gradient fill (`background: var(--material-brass); background-clip: text; color: transparent`) with a 1px oak-950 outline shadow, mounted on a hanging pub-sign board (oak-800, brass-500 brackets). Semantic tokens: `--color-sign-board`, `--color-sign-bracket`, `--color-wordmark-outline`.
+**Wordmark on Home** (`MatSign`): "Shithead" in Alfa Slab One, `--color-mat-wordmark`, printed on a parchment beer mat (`--color-beer-mat`, two claret rings) tilted `--home-mat-tilt`, with a small ember hearth flame above it and "THE CARD GAME" / "PLAYED BY THE FIRE" set round the rim in Work Sans 900 capitals (`--color-text-on-mat`, `--letter-spacing-rim`, SVG `textPath`). The rim lettering is decorative (`aria-hidden`); the tagline is repeated as visually hidden text. Home sits on `--material-table`; its links and the name line sit on `--color-chip-on-wood` chips so they stay legible over the plank seams.
+
+**Wordmark on a pub sign** (`PubSign`, styleguide): "Shithead" in Alfa Slab One, `--font-size-display`, brass gradient fill (`background: var(--material-brass); background-clip: text; color: transparent`) with a 1px oak-950 outline shadow, mounted on a hanging pub-sign board (oak-800, brass-500 brackets). Semantic tokens: `--color-sign-board`, `--color-sign-bracket`, `--color-wordmark-outline`.
 
 ---
 
@@ -228,7 +239,7 @@ Scale: `--font-size-xs` (12px) to `--font-size-display` (44–80px, fluid), plus
 | Brass | `--material-brass` / `--material-brass-hover` | Vertical gradient brass-300 → 400 → 600; 1px inner highlight (`inset 0 1px 0 rgb(241 226 184 / 0.7)`); two 6px "screw" dots in brass-600 at the ends of wide plaques. |
 | Parchment | `--material-paper` | Parchment-100 with a soft top highlight; overlay noise at 0.05, `multiply`. Slightly irregular edge via `clip-path` polygon on chat notes only. |
 | Chalkboard | `--material-chalkboard` | Slate-900 with two eraser smudges; 10px oak-600 frame with `--shadow-inset-wood`. Chalk text has `text-shadow: 0 0 1px rgb(236 234 226 / 0.4)`. |
-| Beer mat | — | Circle, parchment-200, 6px claret-700 ring, "SHITHEAD · THE SNUG" set on the rim in Fraunces small caps (SVG `textPath`), rotated −8°. Sits under the wastepile; visible when the pile is empty. |
+| Beer mat | — | Circle, parchment-200, 6px claret-700 ring, "SHITHEAD · THE SNUG" set on the rim in display-font small caps (SVG `textPath`), rotated −8°. Sits under the wastepile; visible when the pile is empty. |
 | Stone (fireplace) | — | Irregular blocks from layered `radial-gradient`s in `#4A433C`/`#5E564D`, mortar in `#2B2622`. Lintel: a single oak-800 beam. |
 
 ---
@@ -255,7 +266,7 @@ The fireplace is a component (`<Hearth />`), rendered on `<canvas>` with a CSS f
 
 Proportion 5:7 (`--card-aspect`). Card face: `--color-card-face` with a 1px `--color-card-edge` border and `--shadow-card`.
 
-- **Indices:** rank in Fraunces 700 (`--fraunces-crisp`), drawn as outlines baked from the font by `scripts/generate-card-glyphs.mjs` (`src/ui/cards/glyphs.ts`) rather than SVG `<text>`, so cards render identically everywhere and hold no text that disagrees with their accessible name; suit symbol beneath, top-left; repeated bottom-right rotated 180°. Index height ≈ 22% of card height so it stays legible in a fan.
+- **Indices:** rank in Fraunces 700 (SOFT 0, WONK 0), drawn as outlines baked from the font by `scripts/generate-card-glyphs.mjs` (`src/ui/cards/glyphs.ts`) rather than SVG `<text>`, so cards render identically everywhere and hold no text that disagrees with their accessible name; suit symbol beneath, top-left; repeated bottom-right rotated 180°. Index height ≈ 22% of card height so it stays legible in a fan.
 - **Ranks shown:** `2 3 4 5 6 7 8 9 10 J Q K A`.
 - **Number cards (2–10):** standard pip layouts in SVG.
 - **Court cards (J, Q, K):** a framed panel (claret-700 or stout-800 double rule, brass-400 corner flourishes) containing a large Fraunces letter and a small emblem: J = tankard, Q = rose, K = crown. No figurative portraits.
@@ -311,14 +322,16 @@ All components consume semantic tokens and expose no colour props.
 
 | Component | Material | Notes |
 |---|---|---|
-| `Button` — primary | Brass | Label stout-900, Source Sans 3 600, `--font-size-lg`, min height 48px. Hover `--material-brass-hover`; pressed translateY(1px) and inset shadow. |
+| `Button` — primary | Brass | Label stout-900, Work Sans 600, `--font-size-lg`, min height 48px. Hover `--material-brass-hover`; pressed translateY(1px) and inset shadow. |
 | `Button` — secondary | Oak-600 | Label parchment-100. Hover oak-550. 1px oak-400 top highlight. |
 | `Button` — danger | Claret-600 | Label parchment-50. Used only for Leave room / End game. |
 | `Button` — ghost | Transparent | Brass-400 label, underline on hover. Tertiary actions. |
+| `Button` — ember | Ember-400 | Label stout-900, Work Sans 700; 1px ember-200 top highlight. Hover ember-300. Home's lead action (Start a table) and Join. |
+| `Button` — paper | Parchment-200 | Label stout-900, Work Sans 700. Hover parchment-100. Home's Join a table and Practice, beside the ember button. |
 | `IconButton` | Brass disc | 44px circle; `aria-label` required. Icons from `lucide-react`, 1.75 stroke. |
 | `TextInput` | Parchment | Stout-900 text, 2px stout-700 bottom rule ("ink line"), focus ring. Labels always visible above, never placeholder-only. |
-| `RoomCode` | Chalkboard | 4 letters, Source Sans 3 Bold, chalk-yellow, letter-spaced; Copy-link icon button. |
-| `SeatPlaque` | Brass on oak | Name (Fraunces 600), presence dot + label, counts: hand n / down n; the hand as a fan of miniature card backs, one per card (`--seat-hand-card-ratio` of an opponent card, `--seat-hand-fan-step` between cards, `--seat-hand-fan-overlap` hidden), capped at 10 (6 on the phone) with "+n" for the rest; miniature upcards. Active turn: `--glow-turn` and an ember pointer chevron towards the table centre. Bot: brass "Bot" badge. Disconnected: dimmed with "Stepped outside" and a 60s ring timer; on takeover: "The landlord's playing for {Name}". |
+| `RoomCode` | Chalkboard | 4 letters, Work Sans Bold, chalk-yellow, letter-spaced; Copy-link icon button. |
+| `SeatPlaque` | Brass on oak | Name (Alfa Slab One), presence dot + label, counts: hand n / down n; the hand as a fan of miniature card backs, one per card (`--seat-hand-card-ratio` of an opponent card, `--seat-hand-fan-step` between cards, `--seat-hand-fan-overlap` hidden), capped at 10 (6 on the phone) with "+n" for the rest; miniature upcards. Active turn: `--glow-turn` and an ember pointer chevron towards the table centre. Bot: brass "Bot" badge. Disconnected: dimmed with "Stepped outside" and a 60s ring timer; on takeover: "The landlord's playing for {Name}". |
 | `PileStatus` | Brass plaque | Copy per §8.5. `aria-live="polite"`. |
 | `ActionBar` | Oak shelf | **Play** (primary; disabled until a legal selection) and **Pick up** (secondary; disabled when the pile is empty). Shows the selection summary: "Play 2 × 9". |
 | `RearrangeTray` | Recessed oak (`--shadow-inset-wood`) | Hand and upcards side by side; tap a hand card then an upcard to swap; drag on pointer devices. **Ready** button; list of who is ready. |

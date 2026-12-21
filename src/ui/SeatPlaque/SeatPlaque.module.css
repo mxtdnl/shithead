@@ -48,7 +48,6 @@
   overflow: hidden;
   font-family: var(--font-display);
   font-size: var(--font-size-lg);
-  font-variation-settings: var(--fraunces-soft);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-snug);
   text-overflow: ellipsis;

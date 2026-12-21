@@ -153,7 +153,7 @@ A set is legal if its rank is:
 | Unit tests | Vitest, fast-check (property tests) |
 | Rules tests | `@firebase/rules-unit-testing` against the Firebase Emulator Suite |
 | End-to-end | Playwright against the Emulator Suite |
-| Fonts | Fraunces, Source Sans 3, Caveat (self-hosted via Fontsource, SIL OFL) |
+| Fonts | Alfa Slab One, Work Sans, Caveat (self-hosted via Fontsource, SIL OFL); card indices are outlines baked from Fraunces |
 | Audio / art | Generated in code: SVG, CSS, canvas, Web Audio |
 
 ### Architecture in brief

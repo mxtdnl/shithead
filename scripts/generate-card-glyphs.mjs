@@ -13,7 +13,7 @@ const woff2 =
   require.resolve('@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2');
 const font = fontkit.create(Buffer.from(await wawoff.decompress(readFileSync(woff2))));
 
-// --fraunces-crisp is 'SOFT' 0, 'WONK' 0; weight 700 as DESIGN_STYLE.md §8.1.
+// Crisp: 'SOFT' 0, 'WONK' 0; weight 700 as DESIGN_STYLE.md §8.1.
 const instance = font.getVariation({ wght: 700, SOFT: 0, WONK: 0, opsz: 36 });
 const CHARS = '0123456789JQKA';
 

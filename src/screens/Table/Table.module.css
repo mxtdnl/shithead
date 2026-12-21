@@ -47,7 +47,6 @@
   font-family: var(--font-display);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
-  font-variation-settings: var(--fraunces-soft);
 }
 
 /* Tablet and desktop: beside the table cards, so the viewer's area stays short. */
@@ -188,7 +187,6 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--font-size-lg);
-  font-variation-settings: var(--fraunces-soft);
 }
 
 .note {

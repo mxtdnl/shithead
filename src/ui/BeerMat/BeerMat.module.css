@@ -22,6 +22,5 @@
   font-family: var(--font-display);
   font-weight: var(--font-weight-bold);
   font-variant-caps: all-small-caps;
-  font-variation-settings: var(--fraunces-crisp);
   letter-spacing: var(--letter-spacing-caps);
 }
