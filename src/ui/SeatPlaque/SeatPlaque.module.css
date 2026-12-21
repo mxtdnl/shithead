@@ -138,6 +138,34 @@
   padding-left: var(--space-1);
 }
 
+/* The hand as a fan of backs, pivoting about a point below the cards. */
+.hand {
+  --hand-card-w: calc(var(--card-w-opponent) * var(--seat-hand-card-ratio));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: calc(var(--hand-card-w) * 7 / 5);
+  padding-inline: var(--space-1);
+}
+
+.handCard {
+  --card-w: var(--hand-card-w);
+  flex: none;
+  transform-origin: 50% 160%;
+  transform: rotate(calc(var(--fan-i) * var(--seat-hand-fan-step)));
+}
+
+.handCard + .handCard {
+  margin-inline-start: calc(var(--hand-card-w) * var(--seat-hand-fan-overlap) * -1);
+}
+
+.handMore {
+  margin-inline-start: var(--space-2);
+  color: var(--color-text-on-wood-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
 /* Ember chevron pointing at the table centre on the active turn. */
 .pointer {
   position: absolute;

@@ -354,7 +354,11 @@
   --scene-card-w-opponent: min(var(--card-w-opponent), 4.5dvh);
   --pile-scatter-rotate: 6deg;    /* max rotation of a pile card either way, seeded per card */
   --pile-scatter-offset: 4px;     /* max offset of a pile card either way */
-  --opacity-pile-three: 0.85;     /* a 3 does not count */
+  --pile-three-rotate: 22deg;     /* a 3 is thrown askew so the card it sits on shows */
+  --pile-three-offset: 38%;       /* and shifted aside by this share of its width */
+  --seat-hand-card-ratio: 0.6;    /* an opponent's hand fan card, as a share of card-w-opponent */
+  --seat-hand-fan-step: 7deg;     /* rotation between neighbouring cards in that fan */
+  --seat-hand-fan-overlap: 0.62;  /* share of each fan card hidden under the next */
   --opacity-noise-table: 0.08;    /* --texture-noise over the table */
   --stock-depth-step: 1px;        /* offset per layer of the squared stock */
   --glow-fire-count: 0 0 10px rgb(240 138 60 / 0.55);
