@@ -290,6 +290,10 @@ All clients subscribe to `game` and render whatever arrives; the UI never mutate
 | 9 | Live multiplayer | `FirebaseDriver`, referee, takeover, rejoin, rematch, scoreboard | No (emulator); live play needs it |
 | 10 | Chat, sound and settings | Chat panel, Web Audio engine, ambience, settings | No |
 | 11 | Hardening and launch | a11y audit, responsive QA, perf, error states, rules screen, docs | Yes, for final live check |
+| 12 | Custom rules I — engine | `RuleSet`, `HOUSE_RULES`, rule-aware legality, burns and quartets; §2 amended | No |
+| 13 | Custom rules II — bots and simulation | Rule-aware bots, random-rules simulation, validation | No |
+| 14 | Custom rules III — rules panel and Practice | RulesPanel, rule-aware card icons, pile status and Rules screen | No |
+| 15 | Custom rules IV — live tables | Room rules, security rules, lobby panel, results tagging | No (emulator) |
 
 ---
 
@@ -649,6 +653,172 @@ Finish: commit, push, open a PR into main titled "Session 11: hardening and laun
 ````
 
 **Check yourself:** run through the launch checklist in the PR, merge, and share `https://<your-project-id>.web.app` with friends.
+
+---
+
+### Custom rules (Sessions 12–15)
+
+Sessions 12–15 let a host choose **which card does which**: any rank can hold any power. For example, the "seven or lower" power can sit on a 5 and mean "5 or lower". There are also a few table-wide switches. Today's README rules become the default rule set, `HOUSE_RULES`, and a game played under it must behave exactly as it does now.
+
+These sessions change two locked decisions (§2 "Rules" and "Seven"). Pasting the Session 12 prompt is the owner's instruction to amend them; no later session may change §2 further.
+
+**Rule set, shared by all four sessions:**
+
+```ts
+type Power = 'none' | 'reset' | 'invisible' | 'lowerOrEqual' | 'burn';
+interface RuleSet {
+  v: 1;
+  powers: Record<Rank, Power>;        // one power per rank; a power may sit on several ranks
+  quartet: { on: boolean; size: 3 | 4; invisibleBreaksRun: boolean };
+  burnPlaysAgain: boolean;            // after a burn, the same player plays again
+  lowerOrEqualSurvivesInvisible: boolean;
+}
+```
+
+- `HOUSE_RULES` = 2 reset, 3 invisible, 7 lowerOrEqual, T burn, everything else none; quartet on, size 4, invisible breaks the run; `burnPlaysAgain` and `lowerOrEqualSurvivesInvisible` true.
+- `lowerOrEqual` takes its threshold from its own rank: on a 5 the next card must be 5 or lower, or a reset, invisible or burn card.
+- Only powers that exist in the engine may be offered. New powers (reverse, skip and so on) need their own owner-approved rule change via §6.
+- Wire format: one compact string, e.g. `"2r3i7lTb;q4b;p1;s1"`, with `encodeRules`/`decodeRules` in `src/engine/`. Decoding is tolerant, and a missing or invalid value decodes to `HOUSE_RULES`.
+
+---
+
+### Session 12 — Custom rules I: engine rule sets
+
+**Prompt:**
+
+````text
+Read CLAUDE.md, README.md "House rules", BUILD_PLAN.md §2, §3 and the "Custom rules (Sessions 12–15)" preamble in §5. This is Session 12 of BUILD_PLAN.md §5. I, the owner, authorise the change to BUILD_PLAN.md §2 described below; make no other change to §2.
+
+Goal: the engine plays under any valid RuleSet. Under HOUSE_RULES it behaves exactly as it does today. No UI or network changes beyond what is needed to compile.
+
+1. Docs first:
+   - BUILD_PLAN.md §2: "Rules" becomes "README.md › House rules is canonical for the default rule set (HOUSE_RULES); hosts may choose a custom rule set per §5 Sessions 12–15".
+   - "Seven" becomes "Default: next card must be 7 or lower; the lowerOrEqual power may be moved to any rank".
+   - README.md "House rules": add one short opening paragraph saying these are the default rules and that a host may reassign card powers. Do not change any other rule text.
+2. src/engine/ruleset.ts: the Power and RuleSet types, HOUSE_RULES, validateRuleSet(r: unknown): Result<RuleSet> (new RuleErrorCode 'INVALID_RULES'), encodeRules/decodeRules, and describeRules(r) returning British English lines for the Rules screen and lobby summary (e.g. "5 — five or lower").
+3. GameState gains `rules: RuleSet`; createGame takes an optional `rules`, defaulting to HOUSE_RULES and validated. toDb/fromDb carry it as the encoded string in `game/rules`; a missing field means HOUSE_RULES.
+4. Replace every hard-coded power rank with a lookup on the rule set:
+   - rules.ts: effectiveTop, pileRequirement, isLegalRank, isQuartetOnTop take the RuleSet. Quartet size comes from the rule set, and invisibleBreaksRun decides whether an invisible card breaks the run.
+   - cards.ts: isSpecial becomes rule-aware (or moves to ruleset.ts).
+   - game.ts: the burn check uses the 'burn' power, and the same player plays again only when burnPlaysAgain.
+   - pileRequirement.kind 'sevenOrLower' is renamed 'lowerOrEqual'.
+   - LastAction.burned 'ten' is renamed 'burnCard'. fromDb still reads 'ten' from older games.
+   - Update every caller outside the engine so the build stays green. ScenePlayground duplicates pileRequirement; make it call the engine.
+5. legalMoves, currentSource and describeAction use the state's rules.
+6. Tests:
+   - Every existing engine test passes unchanged, apart from the renames.
+   - New table-driven legality tests under at least three non-default rule sets: lowerOrEqual on 5; burn on J with 10 powerless; no invisible card; quartet size 3; quartet off.
+   - Property test (fast-check): for random seeded games, the default path and an explicit HOUSE_RULES produce identical states move for move.
+   - validateRuleSet rejects malformed input, and encode/decode round-trips every valid rule set (fast-check arbitrary over RuleSet).
+   - Input states are never mutated.
+
+Done when: npm run check passes, engine coverage stays ≥ 95%, and npm run sim gives the same summary as on main for the same seed.
+
+Finish: commit, push, open a PR into main titled "Session 12: custom rules I — engine rule sets". List every place a power rank was hard-coded and how it is now resolved. Do not merge.
+````
+
+**Check yourself:** the PR's §2 diff touches only the Rules and Seven rows; `npm run sim` output matches `main`.
+
+---
+
+### Session 13 — Custom rules II: bots and simulation
+
+**Prompt:**
+
+````text
+Read CLAUDE.md, BUILD_PLAN.md §3.7 and the "Custom rules (Sessions 12–15)" preamble in §5. This is Session 13 of BUILD_PLAN.md §5.
+
+1. src/bots/simpleBot.ts: derive every rank list from the game's RuleSet instead of hard-coded ranks:
+   - the rearrange priority: burn, reset, invisible, then non-power ranks high to low, with lowerOrEqual ranks valued by their threshold;
+   - the "special" set in play step 2;
+   - the order in step 3: invisible, reset, burn, with burn first when the pile has 6 or more cards.
+   Under HOUSE_RULES the bot's choices must be identical to today's (assert with a seeded comparison test). Bots still see only the pile, their own cards, public counts and the rule set.
+2. npm run sim gains `--rules <encoded>` and `--random-rules`. With `--random-rules`, each game draws a valid RuleSet from the seeded rng, and the summary adds per-rule-set average turns and any game hitting the turn cap.
+3. Run `npm run sim -- --random-rules --games 20000 --seed 1` and report the results in the PR. If any rule set can make a game fail to finish (turn cap reached) or crash, add the narrowest validation to validateRuleSet that prevents it, with a test. Do not add other restrictions: list candidates in the PR instead.
+
+Done when: npm run check passes; the random-rules simulation finishes with no crashes and no capped games after any validation you added.
+
+Finish: commit, push, open a PR into main titled "Session 13: custom rules II — bots and simulation". Do not merge.
+````
+
+**Check yourself:** read the PR's list of validation rules added and candidates rejected; decide on the candidates before Session 14.
+
+---
+
+### Session 14 — Custom rules III: rules panel and Practice
+
+**Prompt:**
+
+````text
+Read CLAUDE.md, DESIGN_STYLE.md (all), src/styles/tokens.css and the "Custom rules (Sessions 12–15)" preamble in BUILD_PLAN.md §5. This is Session 14 of BUILD_PLAN.md §5. Practice only: no network changes.
+
+1. src/ui/RulesPanel/:
+   - Presets: "The Snug" (HOUSE_RULES), plus "Custom", which is selected automatically on any edit.
+   - A grid of the 13 ranks, each with a labelled power picker (None, Reset, Invisible, Lower or equal, Burn) and a short live caption from describeRules (e.g. "5 — five or lower").
+   - Switches for the quartet (on, size 3/4, invisible breaks the run), "Burn plays again" and "Lower-or-equal survives an invisible card".
+   - Validation errors from validateRuleSet show inline and disable Deal.
+   - A read-only mode shows the summary only.
+   - Tokens only, 44px targets, keyboard operable, labelled controls, WCAG 2.2 AA. Copy in the DESIGN_STYLE.md §13 voice; add any new strings to §13.
+2. Practice: the panel sits before the deal. The chosen rule set persists in the settings store (localStorage, encoded string) and is passed to LocalDriver/createGame.
+3. Rule-aware display:
+   - CardFace picks the power icon by the card's power under the current rules, not by rank. Cards with no power show none, including a 7 whose power has moved.
+   - pileStatusText uses the 'lowerOrEqual' kind and its rank ("Five or lower").
+   - The audio event mapper uses 'burnCard'.
+   - describeAction and announcements name the power where relevant.
+4. Rules screen: when opened from a table, show that game's rules from describeRules above the canonical text, and label the README text "Default house rules". The existing heading-sync test must still pass.
+5. Add the panel to /styleguide.
+
+Tests:
+- Component tests for the panel: preset switching, edits flip to Custom, invalid sets disable Deal, keyboard operation.
+- CardFace icon by power.
+- pileStatusText for a moved lowerOrEqual.
+- Playwright: set lowerOrEqual on 5 in Practice, deal with a fixed ?seed=, and confirm the pile status reads "Five or lower" after a 5 is played. Axe on the panel.
+- Visual: add the panel to the visual suite. Do not commit locally recorded baselines; add the update-visual-baselines label to the PR.
+
+Done when: npm run check, npm run test:e2e, npm run size and npm run lighthouse pass.
+
+Finish: commit, push, open a PR into main titled "Session 14: custom rules III — rules panel and Practice". Do not merge.
+````
+
+**Check yourself:** play a Practice game with the burn moved to the Jack and the seven power on the 5; the bots should cope.
+
+---
+
+### Session 15 — Custom rules IV: live tables
+
+**Prompt:**
+
+````text
+Read CLAUDE.md, BUILD_PLAN.md §3.4–§3.6 and the "Custom rules (Sessions 12–15)" preamble in §5. This is Session 15 of BUILD_PLAN.md §5.
+
+1. Data model (update §3.4 in BUILD_PLAN.md):
+   - `rooms/{code}/rules`: the encoded rule set, chosen by the host.
+   - `game/rules`: a copy taken at deal, which fixes the rules for that game.
+   - `results/g{n}/rules`: the encoded rule set the game was played under.
+2. Security rules (update §3.5 and database.rules.json):
+   - `rules` is readable by any signed-in user, like meta.
+   - Only the host may write it, and only while meta/status is "lobby" or "finished".
+   - It must be a string matching the encoded format's pattern, of at most 64 characters.
+   - `game/rules` and `results/$g/rules` must be strings of the same pattern.
+   - Rules tests cover: host writes in the lobby; non-host write denied; write during "playing" denied; malformed string denied.
+3. src/net/: read and write room rules. Starting a game and a rematch use the room's current rules; a missing value means HOUSE_RULES.
+4. Lobby:
+   - The host sees the RulesPanel.
+   - Guests see it read-only, with a polite notice when the host changes the rules (copy added to DESIGN_STYLE.md §13).
+   - The Table screen's menu links to the game's rules.
+5. Scoreboard: show a small "Custom rules" mark on results played under a non-default set. Do not separate the tallies.
+
+Tests:
+- Integration: the host changes the rules in the lobby; a guest sees them; a game starts with them; a rematch keeps them; a rules change between games applies to the next game only.
+- Playwright (two contexts): the host sets burn on J and starts with a fixed seed; the guest's pile status and card icons follow the custom rules; a Jack burns the pile for both players.
+- Axe on the lobby with the panel open.
+
+Done when: npm run check, npm run test:rules, npm run test:integration and npm run test:e2e pass.
+
+Finish: commit, push, open a PR into main titled "Session 15: custom rules IV — live tables". Do not merge.
+````
+
+**Check yourself:** on two devices, change the rules in the lobby, play a game, rematch, and check the scoreboard mark.
 
 ---
 
