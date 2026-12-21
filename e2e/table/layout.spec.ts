@@ -4,6 +4,7 @@ import { advance, openTable, readyAllDirect, viewerOnTurn } from './table';
 const SIZES = [
   { name: 'phone', width: 375, height: 812 },
   { name: 'tablet', width: 768, height: 1024 },
+  { name: 'desktop', width: 1024, height: 768 },
   { name: 'desktop', width: 1440, height: 900 },
 ] as const;
 

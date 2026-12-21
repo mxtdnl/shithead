@@ -14,13 +14,24 @@ import {
   type NetContext,
   type StartResult,
 } from '../../net';
+import { firebaseConfigured } from '../../net/config';
 import { normaliseCode } from '../../net/types';
+import { NotConfigured } from './NotConfigured';
 import { readRoomParams, type RoomParams } from './params';
 import { storedName } from '../../state';
-import { Button, PlaceholderScreen, ToastProvider, useToast, type ScoreRow } from '../../ui';
+import {
+  Button,
+  ConnectionBanner,
+  PlaceholderScreen,
+  ToastProvider,
+  useDocumentTitle,
+  useToast,
+  type ScoreRow,
+} from '../../ui';
 import { Table } from '../Table/Table';
 import { Lobby } from './Lobby';
 import { useChat } from './useChat';
+import { useConnectionLost } from './useConnection';
 import { useRoom } from './useRoom';
 
 const REFUSALS: Record<JoinRefusal, { title: string; body: string }> = {
@@ -60,6 +71,7 @@ export function Room() {
   const code = normaliseCode(raw);
   const [name] = useState(storedName);
 
+  if (!firebaseConfigured()) return <NotConfigured />;
   if (!code) return <Refused reason="not-found" />;
   if (!name) {
     const next = `/room/${code}${window.location.search}`;
@@ -124,12 +136,14 @@ function Seated({
   room: SeatedState;
   markLeaving: () => void;
 }) {
+  useDocumentTitle(`Table ${code}`);
   const navigate = useNavigate();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const { ctx, meta, seats, presence, game, results } = room;
   const driver = useLiveDriver(ctx, code, params);
   const chat = useChat(ctx, code);
+  const connectionLost = useConnectionLost(ctx.db);
 
   const scores: ScoreRow[] = useMemo(
     () =>
@@ -169,35 +183,42 @@ function Seated({
   const atTable =
     meta.status !== 'lobby' && game !== null && mySeat !== null && game.order.includes(mySeat);
 
+  const banner = <ConnectionBanner lost={connectionLost} />;
   if (atTable) {
     return (
-      <Table
-        key={meta.gameNumber}
-        driver={driver}
-        roomCode={code}
-        scores={scores}
-        chat={chat}
-        onRematch={meta.hostUid === ctx.uid ? deal : undefined}
-        onLeave={leave}
-        confirmLeave
-      />
+      <>
+        {banner}
+        <Table
+          key={meta.gameNumber}
+          driver={driver}
+          roomCode={code}
+          scores={scores}
+          chat={chat}
+          onRematch={meta.hostUid === ctx.uid ? deal : undefined}
+          onLeave={leave}
+          confirmLeave
+        />
+      </>
     );
   }
 
   return (
-    <Lobby
-      code={code}
-      myUid={ctx.uid}
-      meta={meta}
-      seats={seats}
-      presence={presence}
-      scores={scores}
-      busy={busy}
-      onAddBot={() => act(() => addBot(ctx, code), 'Couldn’t add a bot. Try again.')}
-      onRemoveBot={(seat) => act(() => removeBot(ctx, code, seat), 'Couldn’t remove the bot.')}
-      onStart={deal}
-      onLeave={leave}
-    />
+    <>
+      {banner}
+      <Lobby
+        code={code}
+        myUid={ctx.uid}
+        meta={meta}
+        seats={seats}
+        presence={presence}
+        scores={scores}
+        busy={busy}
+        onAddBot={() => act(() => addBot(ctx, code), 'Couldn’t add a bot. Try again.')}
+        onRemoveBot={(seat) => act(() => removeBot(ctx, code, seat), 'Couldn’t remove the bot.')}
+        onStart={deal}
+        onLeave={leave}
+      />
+    </>
   );
 }
 

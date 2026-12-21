@@ -30,6 +30,11 @@
   width: 100%;
 }
 
+/* Clear of the home bar (the action bar pads itself in the play phase). */
+.rearrange {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
 /* "Your round" / "Sam's round": turn shown in words as well as glow. */
 .roundLine {
   order: 0;
@@ -147,7 +152,9 @@
   flex-direction: column;
   gap: var(--space-4);
   min-height: 0;
-  padding: var(--space-4);
+  padding: max(var(--space-4), env(safe-area-inset-top))
+    max(var(--space-4), env(safe-area-inset-right)) max(var(--space-4), env(safe-area-inset-bottom))
+    var(--space-4);
   overflow-y: auto;
   background: var(--texture-wood-grain), var(--color-panel-wood);
   box-shadow: var(--shadow-inset-wood);
@@ -195,7 +202,7 @@
   position: absolute;
   /* In the fire band, clear of the seats. */
   top: calc(var(--fire-band-height) / 2);
-  right: 0;
+  right: env(safe-area-inset-right);
   z-index: var(--z-chrome);
   display: grid;
   place-items: center;
@@ -222,16 +229,16 @@
 .sheetButton {
   position: absolute;
   display: inline-grid;
-  top: var(--space-2);
-  right: var(--space-2);
+  top: max(var(--space-2), env(safe-area-inset-top));
+  right: max(var(--space-2), env(safe-area-inset-right));
   z-index: var(--z-chrome);
 }
 
 /* Leave (live tables) and sound, top left in the fire band, clear of the seats. */
 .corner {
   position: absolute;
-  top: var(--space-2);
-  left: var(--space-2);
+  top: max(var(--space-2), env(safe-area-inset-top));
+  left: max(var(--space-2), env(safe-area-inset-left));
   z-index: var(--z-chrome);
   display: flex;
   gap: var(--space-2);

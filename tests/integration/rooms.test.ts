@@ -172,7 +172,13 @@ describe('leaveRoom', () => {
     const bob = await client('Bob');
     const code = await createRoom(alice);
     await joinRoom(bob, code);
+    const stop = trackPresence(bob.db, code, bob.uid);
+    await eventually(
+      () => adminGet(`rooms/${code}/presence/${bob.uid}/online`),
+      (v) => v === true,
+    );
     await leaveRoom(alice, code);
+    stop();
     const room = (await adminGet(`rooms/${code}`)) as RoomDoc;
     expect(room.meta.hostUid).toBe(bob.uid);
     expect(room.seats.s0).toBeUndefined();
@@ -184,6 +190,40 @@ describe('leaveRoom', () => {
     await addBot(alice, code);
     await leaveRoom(alice, code);
     expect(await adminGet(`rooms/${code}`)).toBeNull();
+  });
+
+  it('clears the room away when the host leaves a lobby with no other human present', async () => {
+    const alice = await client('Alice');
+    const bob = await client('Bob');
+    const code = await createRoom(alice);
+    await joinRoom(bob, code);
+    await addBot(alice, code);
+    // Bob was here, then stepped outside.
+    const stop = trackPresence(bob.db, code, bob.uid);
+    await eventually(
+      () => adminGet(`rooms/${code}/presence/${bob.uid}/online`),
+      (v) => v === true,
+    );
+    goOffline(bob.db);
+    await eventually(
+      () => adminGet(`rooms/${code}/presence/${bob.uid}/online`),
+      (v) => v === false,
+    );
+    await leaveRoom(alice, code);
+    expect(await adminGet(`rooms/${code}`)).toBeNull();
+    stop();
+  });
+
+  it('keeps a game going when the host leaves it, even if the others have stepped outside', async () => {
+    const alice = await client('Alice');
+    const bob = await client('Bob');
+    const code = await createRoom(alice);
+    await joinRoom(bob, code);
+    await startGame(alice, code);
+    await leaveRoom(alice, code);
+    const room = (await adminGet(`rooms/${code}`)) as RoomDoc;
+    expect(room.meta.hostUid).toBe(bob.uid);
+    expect(room.seats.s0).toMatchObject({ left: true, controller: 'bot' });
   });
 
   it('during a game marks the seat left and hands it to a bot', async () => {

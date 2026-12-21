@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { cleanName, MAX_NAME, storedName, storeName } from '../../state';
-import { Button, TextInput } from '../../ui';
+import { Button, TextInput, useDocumentTitle } from '../../ui';
 import styles from './Name.module.css';
 
 /** Only same-site paths are followed after naming yourself. */
@@ -17,6 +17,7 @@ export function Name() {
   const [initial] = useState(storedName);
   const [name, setName] = useState(initial);
   const [error, setError] = useState<string | undefined>();
+  useDocumentTitle('Your name');
 
   const submit = (e: FormEvent) => {
     e.preventDefault();

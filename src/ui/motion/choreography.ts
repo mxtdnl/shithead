@@ -83,6 +83,10 @@ function animate(
  */
 function ghost(ctx: Context, el: HTMLElement, box: Box): HTMLElement {
   const node = el.isConnected ? (el.cloneNode(true) as HTMLElement) : el;
+  // A ghost is only a picture of the card: never a focus stop (the layer is also inert).
+  for (const f of [node, ...node.querySelectorAll<HTMLElement>('button, [tabindex]')]) {
+    if (f.matches('button, [tabindex]')) f.setAttribute('tabindex', '-1');
+  }
   const g = placeGhost(ctx.layer, node, box);
   ctx.running.ghosts.push(g);
   return g;

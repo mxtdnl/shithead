@@ -2,22 +2,45 @@
 
 An online, real-time multiplayer version of the card game **Shithead**, set at an oak table in a country pub beside a roaring fire.
 
-> **Status:** planning. No application code exists yet. The build is carried out in the sessions described in [BUILD_PLAN.md](BUILD_PLAN.md).
+> **Status:** playable. Practise against the house bots, or open a table and play friends live. Built in the eleven sessions described in [BUILD_PLAN.md](BUILD_PLAN.md).
 
 ---
 
-## Features (planned)
+## Features
 
-- 2–5 players per table, one standard 52-card pack.
-- Private rooms joined by a 4-letter code or shareable link. No accounts: pick a name and sit down.
-- Live play via Firebase Realtime Database.
-- Simple computer players ("bots") to fill seats or practise against.
-- If a player disconnects, their seat waits 60 seconds, then a bot plays for them until they return.
-- Rematches in the same room, with a running scoreboard of wins and "shithead" finishes.
-- Room text chat with quick banter phrases.
-- Synthesised sound effects and optional fire-and-pub ambience.
-- Responsive: desktop, tablet and phone; keyboard and screen-reader accessible (WCAG 2.2 AA target).
-- Cosy country-pub design system — see [DESIGN_STYLE.md](DESIGN_STYLE.md).
+- **2–5 players** per table, one standard 52-card pack, the [house rules](#house-rules) below.
+- **Private tables** opened from Home and joined by a 4-letter code or a shared link (`/room/KTRB`). No accounts: pick a name and sit down.
+- **Live play** over Firebase Realtime Database: every move is a versioned transaction, so two players can never both act on the same state.
+- **House bots** to fill empty chairs, and a **Practice** mode against 1–4 of them that works offline and never loads Firebase.
+- **Stepping outside:** a player who drops out keeps their seat for 60 seconds, then the landlord (a bot) plays it until they come back. Reloading the page resumes your seat.
+- **Rematches** at the same table, led by the last game's Shithead, with a running **chalkboard scoreboard** of wins, Shithead finishes and games.
+- **Chat** with banter chips, and an unread badge when the panel is folded away.
+- **Synthesised sound** (card snaps, burns, the turn chime) and optional fire-and-room ambience, with settings that stick.
+- **House rules** screen (`/rules`), also open from the table's menu mid-game.
+- **Responsive:** phone, tablet and desktop layouts, with room for the notch and home bar.
+- **Accessible:** full keyboard play (←/→, Space, Enter, P to pick up, R to read the pile), a live region that announces every move, screen-reader card names, 200% text zoom and 320px layouts; WCAG 2.2 AA target, checked with axe on every screen.
+- **Recovers by itself:** a "Lost the connection. Trying again…" banner while the connection is down; polite refusals for a wrong code, a full table or a game in progress; a clear message instead of a crash when a build has no Firebase project.
+- The cosy country-pub design system "The Snug" — see [DESIGN_STYLE.md](DESIGN_STYLE.md).
+
+---
+
+## Playing with friends
+
+1. Open the site and press **Start a table**. Give the landlord a name for the slate.
+2. Share the table: read out the four-letter code on the chalkboard, or press the link button beside it to send the link.
+3. Friends press **Join a table** and type the code, or just open the link.
+4. Short of players? The host can **Add bot** to fill a chair (up to five at a table).
+5. The host presses **Start game**. Everyone sets out their table cards, presses **Ready**, and play begins.
+6. After the game the host can deal a **Rematch**; the chalkboard keeps the score. Newcomers can pull up a chair between games.
+
+Good to know:
+
+- A game in progress can't be joined; wait for the next round.
+- If your connection drops, you have 60 seconds before the landlord takes your seat. Reopen the page to take it back.
+- **Leave the table** during a game hands your cards to the landlord for the rest of it.
+- When the host leaves a lobby and no other player is at the table, the table is cleared away. Tables left any other way (everyone simply closes the page) stay in the database: each is around 10 KB plus its chat, so the free plan’s 1 GB holds tens of thousands of them.
+- The free (Spark) plan allows **100 simultaneous database connections**: one per open browser tab at a table, so roughly 20 full tables at once.
+- All cards are shared with every player's browser (there is no server): someone with developer tools could peek. It's a game between friends.
 
 ---
 
@@ -145,12 +168,14 @@ Full data model and security rules are specified in [BUILD_PLAN.md](BUILD_PLAN.m
 
 ---
 
-## Repository layout (target)
+## Repository layout
 
 ```
 .
 ├── .github/workflows/      CI, preview and live deploys
-├── e2e/                    Playwright end-to-end tests
+├── e2e/                    Playwright end-to-end tests (a11y, responsive, live tables)
+├── public/                 Favicon, app icons and web app manifest (npm run icons)
+├── scripts/                Bot simulation, card glyphs, icons, bundle budget, Lighthouse
 ├── src/
 │   ├── engine/             Pure rules engine (no React, no Firebase)
 │   ├── bots/               Bot strategy
@@ -159,7 +184,7 @@ Full data model and security rules are specified in [BUILD_PLAN.md](BUILD_PLAN.m
 │   ├── state/              Zustand stores
 │   ├── audio/              Web Audio synthesis
 │   ├── ui/                 Design-system components, cards, hearth, icons
-│   ├── screens/            Home, Lobby, Table, Styleguide
+│   ├── screens/            Home, Name, Practice, Lobby, Table, Rules, Styleguide, NotFound
 │   └── styles/             tokens.css, global.css
 ├── tests/
 │   ├── rules/              Database security-rules tests
@@ -175,7 +200,7 @@ Full data model and security rules are specified in [BUILD_PLAN.md](BUILD_PLAN.m
 
 ---
 
-## Getting started (after build session 1)
+## Getting started
 
 Prerequisites: Node.js 22 LTS or later, Java 21 or later (for the Firebase emulators).
 
@@ -189,23 +214,27 @@ npm run dev:emu
 
 Runs Vite and the Firebase Emulator Suite together, using the offline demo project `demo-shithead`. No Firebase account is needed for local development.
 
-```bash
-npm test
-```
+To run against the real Firebase project, copy `.env.example` to `.env.local` and fill in the web-app config values from the Firebase console, then `npm run dev`. A build without those values still runs Home, Practice and the Rules; the live-table routes explain that the pub isn't open yet.
 
-```bash
-npm run test:rules
-```
+### Scripts
 
-```bash
-npm run test:integration
-```
-
-```bash
-npm run test:e2e
-```
-
-To run against the real Firebase project, copy `.env.example` to `.env.local` and fill in the web-app config values from the Firebase console.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Vite dev server (real Firebase config from `.env.local`) |
+| `npm run dev:emu` | Firebase emulators + Vite in emulator mode |
+| `npm run emu` | Firebase Auth + Realtime Database emulators only |
+| `npm run build` | Type-check and production build to `dist/` |
+| `npm run preview` | Serve `dist/` on port 4173 |
+| `npm run check` | Lint, type-check and unit tests (must pass before every PR) |
+| `npm run lint` / `npm run typecheck` / `npm test` | The three parts of `check` |
+| `npm run test:rules` | Security-rules tests against the emulators |
+| `npm run test:integration` | Networking tests against the emulators |
+| `npm run test:e2e` | Playwright end to end: screens, accessibility (axe), responsive layouts, live tables |
+| `npm run sim` | 10,000 seeded bot-only games, summarised (`-- --games N --seed S`) |
+| `npm run size` | After `build`: Home's initial JavaScript (gzip) against its 250 KB budget |
+| `npm run lighthouse` | After `build`: Lighthouse mobile on Home and Practice (performance ≥ 85, accessibility ≥ 95) |
+| `npm run icons` | Regenerate the favicon and app icons in `public/` from the hearth flame |
+| `npm run format` | Prettier |
 
 ---
 

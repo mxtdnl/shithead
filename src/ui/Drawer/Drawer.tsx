@@ -4,7 +4,11 @@ import { Sheet, sheetStyles, type SheetProps } from './Sheet';
 export function Drawer({ children, ...props }: SheetProps) {
   return (
     <Sheet {...props} placement="right">
-      <div className={sheetStyles.body}>{children}</div>
+      {/* The body scrolls, so it takes focus for keyboard scrolling (WCAG 2.1.1). */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
+      <div className={sheetStyles.body} role="region" aria-label={props.title} tabIndex={0}>
+        {children}
+      </div>
     </Sheet>
   );
 }

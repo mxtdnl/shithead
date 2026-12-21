@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RouterProvider, createMemoryRouter } from 'react-router';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { routes } from '../../routes';
 import { NAME_KEY } from '../../state';
 
@@ -77,11 +77,13 @@ describe('Home: tables', () => {
 
 describe('routes', () => {
   it('/room/:code asks for a name first', async () => {
+    vi.stubEnv('VITE_USE_EMULATORS', 'true');
     const router = renderAt('/room/abcd');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Who’s drinking?' }),
     ).toBeInTheDocument();
     expect(router.state.location.search).toBe('?next=%2Froom%2FABCD');
+    vi.unstubAllEnvs();
   });
 
   it.each([
@@ -89,8 +91,8 @@ describe('routes', () => {
     ['/rules', 'House rules'],
     ['/styleguide', 'Styleguide'],
     ['/no-such-page', 'Wrong door'],
-  ])('%s shows "%s"', (path, heading) => {
+  ])('%s shows "%s"', async (path, heading) => {
     renderAt(path);
-    expect(screen.getByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
   });
 });

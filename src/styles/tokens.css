@@ -195,6 +195,8 @@
   --color-chip-outline: var(--brass-400);            /* banter chip outline on oak */
   --color-badge: var(--ember-400);                   /* unread count; stout-900 text 7.44:1 */
   --color-text-on-badge: var(--stout-900);
+  --color-banner-warning: var(--ember-400);         /* connection-lost banner; stout-900 text 7.44:1 */
+  --color-text-on-banner: var(--stout-900);
 
   /* Overlays */
   --color-scrim: rgb(12 7 4 / 0.6);                  /* behind modals, drawers and sheets */
@@ -270,6 +272,7 @@
   --font-size-3xl: clamp(2rem, 1.5rem + 2vw, 3rem);              /* 32–48px */
   --font-size-chalk: 1.25rem;                                    /* 20px — Caveat minimum; chalkboard tables */
   --font-size-display: clamp(2.75rem, 2rem + 4vw, 5rem);         /* 44–80px — wordmark */
+  --wordmark-max-size: 13vw;                                     /* keeps the wordmark on one line on narrow screens */
 
   --font-weight-regular: 400;
   --font-weight-medium: 500;
@@ -340,6 +343,7 @@
   /* Table scene (DESIGN_STYLE.md §2.1, §8.5). Card sizes are also capped by height so the scene fits one screen. */
   --fire-band-height: 18dvh;
   --fire-band-height-phone: 10dvh;
+  --fire-band-height-short: 12dvh;  /* desktop/tablet landscape no taller than 860px (1024×768) */
   --hearth-width: clamp(10rem, 34vw, 30rem);
   --hearth-width-phone: 8.5rem;
   --wall-panel-width: 180px;
@@ -374,6 +378,7 @@
   /* Component widths */
   --rail-width: 320px;          /* desktop right rail and tablet drawer */
   --modal-width: 32rem;
+  --rules-width: 48rem;         /* the chalkboard on the Rules screen */
   --toast-width: 24rem;
   --sheet-max-height: 85dvh;
   --popover-width: 18rem;       /* sound settings popover */
@@ -414,6 +419,7 @@
   --z-drawer: 50;
   --z-modal: 60;
   --z-toast: 70;
+  --z-banner: 80;        /* connection-lost banner, above everything */
 
   /* Breakpoints (reference only — CSS custom properties cannot be used in media queries) */
   --bp-sm: 480px;

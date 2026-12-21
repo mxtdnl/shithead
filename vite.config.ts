@@ -4,6 +4,17 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      output: {
+        // The Firebase SDK in a chunk of its own, loaded only by the live-table routes.
+        manualChunks(id: string) {
+          if (/node_modules\/(firebase|@firebase)\//.test(id)) return 'firebase';
+          return undefined;
+        },
+      },
+    },
+  },
   preview: {
     port: 4173,
     strictPort: true,

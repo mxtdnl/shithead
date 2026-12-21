@@ -38,3 +38,9 @@ export * from './icons';
 export * from './hearth';
 export * from './motion';
 export * from './table';
+export { documentTitle, SITE_NAME, useDocumentTitle } from './meta/useDocumentTitle';
+export {
+  CONNECTION_LOST,
+  ConnectionBanner,
+  type ConnectionBannerProps,
+} from './ConnectionBanner/ConnectionBanner';
